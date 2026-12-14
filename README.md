@@ -8,14 +8,14 @@ SchemeSetu is a zero-dependency, single-file front-end prototype built with plai
 
 ## Four Separate Portals
 
-| Portal | Login URL | Schemes | Portal-specific profile field |
+| Portal | Login URL | Primary schemes | Portal-specific profile field |
 |---|---|---|---|
 | 🚀 Entrepreneur | `#/entrepreneur` | 8 — PM Mudra, Startup India Seed Fund, PMEGP, CGSS, Stand-Up India, **PM Vishwakarma**, **CGTMSE**, **PMFME** | Business type / stage |
 | 🎓 Student | `#/student` | 6 — NSP, PM-Vidyalaxmi, Post Matric, **PM-USP CSSS**, **AICTE Pragati (girls)**, **PM YASASVI** | Education level |
 | 🌾 Farmer | `#/farmer` | 5 — PM-KISAN, KCC, PMFBY, **PM Kisan Maandhan**, **PM-KUSUM** | Land holding (hectares) |
 | 👴 Senior Citizen | `#/senior` | 4 — IGNOAPS, SCSS, **Ayushman Vay Vandana (70+)**, **Rashtriya Vayoshri Yojana** | BPL card holder |
 
-**Bold** = newly added schemes (23 schemes in total).
+**Bold** = newly added schemes (23 schemes in total). **Every dashboard lists all 23 schemes**, each with its own match % — the portal's primary schemes rank first.
 
 Each portal has its **own Log In / Sign Up**, its own accounts (an account created on one portal cannot log in to another), its own dashboard, scheme types, eligibility profile, saved schemes and AI assistant.
 
@@ -30,10 +30,10 @@ Or click **Continue with Demo … Account** on any portal.
 ## Features
 
 - **Portal picker + separate authentication:** Sign up / log in per portal, with email validation, minimum-6-character passwords (stored hashed), duplicate-account and wrong-portal checks. Sessions persist on reload.
-- **Role dashboards:** Welcome banner, stats, "Explore by Type" cards, eligibility profile and scheme grid tailored to each portal.
+- **Role dashboards:** Welcome banner, stats, "Explore by Type" cards, eligibility profile and scheme grid (all 23 schemes, ranked by match %) tailored to each portal.
 - **AI Eligibility Matching Engine:** 0–100% score (portal fit 30, age 25, income 25, gender & social category 20) with `Highly Eligible` (80%+), `Partially Eligible` (50–79%) and `Not Eligible` (<50%) badges and a plain-English explanation.
 - **Search, Filters, Bookmarks & Details Modal:** Keyword search, type and match-level filters, per-account saved bookmarks, and a modal with benefits, eligibility rules, documents and official portal links.
-- **Portal-aware AI Assistant:** Answers top matches, scheme-by-name questions, documents, how-to-apply and scheme types; redirects questions about another portal's schemes.
+- **Portal-aware AI Assistant:** Answers top matches, scheme-by-name questions, documents, how-to-apply and scheme types; answers about any of the 23 schemes with its match %.
 - **Light & Dark Mode**, responsive mobile layout.
 
 ## Run Locally
