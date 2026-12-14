@@ -1462,12 +1462,12 @@
     }
 
     /* ==========================================================================
-       14. ROLE-BASED PORTALS (Entrepreneur / Student / Farmer / Senior Citizen)
+       14. ROLE-BASED PORTALS (Entrepreneur / Student)
            Re-uses the existing design tokens only — no new colours or fonts.
        ========================================================================== */
     .role-picker {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
       margin-bottom: 18px;
     }
@@ -1525,6 +1525,70 @@
       background: rgba(255, 255, 255, 0.26);
     }
 
+    /* Hero panel content: quick stats, how-it-works steps, popular schemes */
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 26px;
+    }
+
+    .hero-stats .stat-box {
+      min-width: 0;
+      padding: 11px 12px;
+    }
+
+    .hero-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.78);
+      margin: 22px 0 10px;
+    }
+
+    .hero-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .hero-step {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: var(--radius-sm);
+      padding: 10px 6px;
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 600;
+      line-height: 1.3;
+      color: #ffffff;
+    }
+
+    .hero-step-num {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      margin: 0 auto 6px;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.3);
+      border: 1px solid rgba(167, 243, 208, 0.55);
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .hero-popular {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .hero-popular .auth-pill {
+      font-size: 0.76rem;
+    }
+
     .auth-demo-creds {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 0.78rem;
@@ -1536,11 +1600,11 @@
     }
 
     @media (max-width: 768px) {
-      .role-picker {
-        grid-template-columns: repeat(2, 1fr);
-      }
       .nav-portal-tag {
         display: none;
+      }
+      .hero-steps {
+        grid-template-columns: repeat(2, 1fr);
       }
     }
 
@@ -1573,7 +1637,7 @@
 
   <!-- ========================================================================
        VIEW 1: PORTAL SELECTION + LOGIN / SIGN-UP SCREEN
-       Four separate portals: Entrepreneur, Student, Farmer, Senior Citizen.
+       Two separate portals: Entrepreneur and Student.
        Each portal has its own accounts, dashboard, schemes and saved data.
        ======================================================================== -->
   <section id="authView" class="auth-screen">
@@ -1605,12 +1669,36 @@
           <h1 id="heroTitle" style="margin-top: 24px;">Unlock Startup Funding &amp; Government Schemes</h1>
           <p id="heroText">Built for Indian entrepreneurs, MSMEs, and citizens.</p>
           <ul id="heroHighlights" class="auth-highlights"></ul>
+
+          <div class="hero-stats" aria-label="Portal summary">
+            <div class="stat-box">
+              <div id="heroStatPortal" class="stat-value">8</div>
+              <div id="heroStatPortalLabel" class="stat-label">Entrepreneur schemes</div>
+            </div>
+            <div class="stat-box">
+              <div id="heroStatTotal" class="stat-value">14</div>
+              <div class="stat-label">Total schemes</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-value">100%</div>
+              <div class="stat-label">Free &amp; instant match</div>
+            </div>
+          </div>
+
+          <div class="hero-label">How it works</div>
+          <div class="hero-steps">
+            <div class="hero-step"><span class="hero-step-num">1</span>Sign In</div>
+            <div class="hero-step"><span class="hero-step-num">2</span>Fill Profile</div>
+            <div class="hero-step"><span class="hero-step-num">3</span>Get Match %</div>
+            <div class="hero-step"><span class="hero-step-num">4</span>Apply Online</div>
+          </div>
+
+          <div class="hero-label">Popular on this portal</div>
+          <div id="heroPopular" class="hero-popular"></div>
         </div>
         <div class="auth-pill-row" role="group" aria-label="Choose a portal">
           <button type="button" class="auth-pill primary-pill" data-role="entrepreneur">🚀 Entrepreneurs</button>
           <button type="button" class="auth-pill" data-role="student">🎓 Students</button>
-          <button type="button" class="auth-pill" data-role="farmer">🌾 Farmers</button>
-          <button type="button" class="auth-pill" data-role="senior">👴 Senior Citizens</button>
         </div>
       </div>
 
@@ -1620,8 +1708,6 @@
         <div class="role-picker" role="group" aria-label="Choose your portal">
           <button type="button" class="role-opt active" data-role="entrepreneur" aria-pressed="true"><span class="role-ico">🚀</span><span>Entrepreneur</span></button>
           <button type="button" class="role-opt" data-role="student" aria-pressed="false"><span class="role-ico">🎓</span><span>Student</span></button>
-          <button type="button" class="role-opt" data-role="farmer" aria-pressed="false"><span class="role-ico">🌾</span><span>Farmer</span></button>
-          <button type="button" class="role-opt" data-role="senior" aria-pressed="false"><span class="role-ico">👴</span><span>Senior Citizen</span></button>
         </div>
 
         <div class="auth-tabs" role="tablist">
@@ -1991,7 +2077,7 @@
             Each portal has its own login/sign-up, accounts, dashboard copy,
             scheme types, profile field, demo account and AI assistant prompts.
          ---------------------------------------------------------------------- */
-      const ROLE_IDS = ["entrepreneur", "student", "farmer", "senior"];
+      const ROLE_IDS = ["entrepreneur", "student"];
 
       const ROLES = {
         entrepreneur: {
@@ -2005,7 +2091,7 @@
           heroTitle: "Unlock Startup Funding & Business Schemes",
           heroText: "Built for Indian founders, MSMEs, artisans and food-processing units. Match with collateral-free loans, seed grants, subsidies and credit guarantees in seconds.",
           highlights: [
-            ["🚀", "MUDRA, PMEGP, Seed Fund, CGSS, CGTMSE, PMFME & PM Vishwakarma"],
+            ["🚀", "MUDRA, PMEGP, Seed Fund, CGTMSE, PM SVANidhi, ZED, 80-IAC & more"],
             ["✅", "Instant match % based on your business type & stage"],
             ["💬", "AI Assistant for DPR, Udyam, DPIIT & bank-loan steps"]
           ],
@@ -2029,12 +2115,13 @@
               ["startup", "DPIIT-recognised Startup"],
               ["msme", "Existing Micro / Small Business (MSME)"],
               ["artisan", "Traditional Artisan / Craftsperson"],
-              ["food", "Food Processing Unit"]
+              ["food", "Food Processing Unit"],
+              ["vendor", "Street Vendor / Hawker"]
             ]
           },
           types: [
             { id: "Business Loans", icon: "🏦", tagline: "Collateral-free bank loans", keys: ["loan", "bank", "finance", "credit"] },
-            { id: "Subsidies & Grants", icon: "💰", tagline: "Seed grants & capital subsidies", keys: ["grant", "subsidy", "seed", "funding", "fund"] },
+            { id: "Subsidies & Grants", icon: "💰", tagline: "Grants, subsidies & tax benefits", keys: ["grant", "subsidy", "seed", "funding", "fund", "tax", "certification"] },
             { id: "Credit Guarantees", icon: "🛡️", tagline: "Government-backed loan guarantees", keys: ["guarantee", "collateral"] }
           ],
           generalKeys: ["entrepreneur", "business", "startup", "msme", "founder", "all schemes"],
@@ -2062,7 +2149,7 @@
           heroTitle: "Find Scholarships & Education Support",
           heroText: "Built for Indian school, college and technical students. Match with central scholarships, girls' technical scholarships and collateral-free education loans.",
           highlights: [
-            ["🎓", "NSP, PM-USP CSSS, AICTE Pragati, PM YASASVI & Post-Matric"],
+            ["🎓", "NSP, NMMS, INSPIRE, AICTE Pragati, PM YASASVI & PM Internship"],
             ["✅", "Match % based on your education level, income & category"],
             ["💬", "AI Assistant for NSP registration, documents & deadlines"]
           ],
@@ -2085,13 +2172,14 @@
               ["school", "School (Class 9–12)"],
               ["ug", "Undergraduate (UG) — General"],
               ["pg", "Postgraduate (PG)"],
-              ["tech", "Technical Degree / Diploma (AICTE)"]
+              ["tech", "Technical Degree / Diploma (AICTE)"],
+              ["done", "Completed studies (not in full-time education)"]
             ]
           },
           types: [
             { id: "Merit Scholarships", icon: "🏅", tagline: "Merit-cum-means & girls' scholarships", keys: ["merit", "girl", "pragati", "central sector"] },
             { id: "Category Scholarships", icon: "🤝", tagline: "SC / ST / OBC / EBC / DNT support", keys: ["sc", "st", "obc", "category", "caste", "reserved"] },
-            { id: "Education Loans", icon: "🏦", tagline: "Collateral-free study loans", keys: ["loan", "bank"] }
+            { id: "Loans & Internships", icon: "💼", tagline: "Study loans & paid internships", keys: ["loan", "bank", "internship", "stipend", "job"] }
           ],
           generalKeys: ["student", "scholarship", "college", "education", "study", "all schemes"],
           chips: [
@@ -2104,113 +2192,6 @@
           demo: {
             email: "demo.student@schemesetu.in",
             profile: { name: "Priya Sharma", age: 19, gender: "Female", state: "Madhya Pradesh", income: 300000, category: "OBC", extra: { eduLevel: "tech" } }
-          }
-        },
-
-        farmer: {
-          id: "farmer",
-          label: "Farmer",
-          plural: "Farmers",
-          icon: "🌾",
-          category: "Farmers",
-          portal: "Farmer Portal",
-          occupation: "Farmer",
-          heroTitle: "Get Income Support, Credit & Crop Insurance",
-          heroText: "Built for Indian farmers. Match with direct income support, Kisan Credit Card, crop insurance, farmer pension and solar-pump subsidies.",
-          highlights: [
-            ["🌾", "PM-KISAN, KCC, PMFBY, PM Kisan Maandhan & PM-KUSUM"],
-            ["✅", "Match % based on your land holding, age & income"],
-            ["💬", "AI Assistant for land records, e-KYC & application steps"]
-          ],
-          signupHeading: "Create your farmer account",
-          signupSub: "Sign up to save farm schemes and get personalised income, credit & insurance matches.",
-          loginSub: "Sign in to your Farmer dashboard and saved schemes.",
-          namePlaceholder: "e.g., Ramesh Patel",
-          emailPlaceholder: "kisan@example.in",
-          eyebrow: "🌾 Farmer & Kisan Portal",
-          welcomeText: "Check your eligibility for income support, farm credit, crop insurance, pension and solar-pump subsidies.",
-          profileText: "Tell us about you and your land holding to calculate personalised farm-scheme match scores.",
-          searchPlaceholder: "Search income support, crop insurance, documents...",
-          chatSub: "Income support, farm credit & insurance",
-          chatPlaceholder: "Ask about PM-KISAN, KCC, KUSUM, docs...",
-          field: {
-            key: "landHa",
-            label: "Cultivable Land Holding (hectares)",
-            type: "number",
-            min: 0,
-            step: 0.1,
-            placeholder: "e.g., 1.5 (1 hectare ≈ 2.47 acres)"
-          },
-          types: [
-            { id: "Income & Pension", icon: "💵", tagline: "Direct income support & farmer pension", keys: ["income", "pension", "money", "installment", "maandhan"] },
-            { id: "Credit & Insurance", icon: "🛡️", tagline: "Kisan Credit Card & crop insurance", keys: ["credit", "loan", "insurance", "crop", "bima"] },
-            { id: "Solar & Irrigation", icon: "☀️", tagline: "Solar pumps & irrigation subsidy", keys: ["solar", "pump", "irrigation", "water", "energy"] }
-          ],
-          generalKeys: ["farmer", "farming", "agri", "kisan", "farm", "all schemes"],
-          chips: [
-            ["My top matches", "What are my top eligible schemes?"],
-            ["Farmer schemes", "Show all farmer schemes"],
-            ["Documents needed", "What documents do I need?"],
-            ["How to apply", "How do I apply for a scheme?"]
-          ],
-          docs: ["Aadhaar Card", "Land Ownership Records (Khasra / Khatauni / 7-12)", "Aadhaar-linked Bank Account Passbook", "Active Mobile Number (for OTP / e-KYC)", "Crop Sowing Certificate (for crop insurance)"],
-          demo: {
-            email: "demo.farmer@schemesetu.in",
-            profile: { name: "Ramesh Patel", age: 34, gender: "Male", state: "Madhya Pradesh", income: 150000, category: "OBC", extra: { landHa: 1.5 } }
-          }
-        },
-
-        senior: {
-          id: "senior",
-          label: "Senior Citizen",
-          plural: "Senior Citizens",
-          icon: "👴",
-          category: "Senior Citizens",
-          portal: "Senior Citizen Portal",
-          occupation: "Senior Citizen",
-          heroTitle: "Pensions, Savings & Health Care for Seniors",
-          heroText: "Built for Indian senior citizens and their families. Match with old-age pension, high-interest savings, free health cover and free assistive devices.",
-          highlights: [
-            ["👴", "IGNOAPS, SCSS, Ayushman Vay Vandana & Rashtriya Vayoshri"],
-            ["✅", "Match % based on your age, income & BPL status"],
-            ["💬", "AI Assistant for documents, e-KYC & where to apply"]
-          ],
-          signupHeading: "Create your senior citizen account",
-          signupSub: "Sign up (or let a family member sign up for you) to save schemes and get personalised matches.",
-          loginSub: "Sign in to your Senior Citizen dashboard and saved schemes.",
-          namePlaceholder: "e.g., Kamla Devi",
-          emailPlaceholder: "family@example.in",
-          eyebrow: "👴 Senior Citizen Care Portal",
-          welcomeText: "Check your eligibility for old-age pension, safe savings, free health cover and free assistive devices.",
-          profileText: "Tell us about you to calculate personalised pension, savings and health-scheme match scores.",
-          searchPlaceholder: "Search pension, savings, health cover, documents...",
-          chatSub: "Pension, savings & health care help",
-          chatPlaceholder: "Ask about pension, SCSS, Ayushman, docs...",
-          field: {
-            key: "bpl",
-            label: "Below Poverty Line (BPL) Card Holder?",
-            type: "select",
-            options: [
-              ["yes", "Yes — I hold a BPL card"],
-              ["no", "No"]
-            ]
-          },
-          types: [
-            { id: "Pensions", icon: "🏛️", tagline: "Monthly old-age pension", keys: ["pension", "monthly"] },
-            { id: "Savings & Investment", icon: "💹", tagline: "Safe, high-interest savings", keys: ["saving", "interest", "invest", "deposit", "scss"] },
-            { id: "Health & Care", icon: "🩺", tagline: "Free health cover & assistive devices", keys: ["health", "hospital", "treatment", "medical", "device", "hearing", "walking", "spectacles"] }
-          ],
-          generalKeys: ["senior", "elderly", "old", "retired", "aged", "all schemes"],
-          chips: [
-            ["My top matches", "What are my top eligible schemes?"],
-            ["Senior schemes", "Show all senior citizen schemes"],
-            ["Documents needed", "What documents do I need?"],
-            ["How to apply", "How do I apply for a scheme?"]
-          ],
-          docs: ["Aadhaar Card (age as per Aadhaar)", "Age Proof / Birth Certificate", "BPL Card / Income Certificate (for pension & devices)", "PAN Card (for SCSS)", "Bank or Post Office Passbook"],
-          demo: {
-            email: "demo.senior@schemesetu.in",
-            profile: { name: "Kamla Devi", age: 72, gender: "Female", state: "Madhya Pradesh", income: 90000, category: "SC", extra: { bpl: "yes" } }
           }
         }
       };
@@ -2230,8 +2211,8 @@
       const ALL_CATEGORIES = ["General", "OBC", "SC", "ST"];
 
       /* ----------------------------------------------------------------------
-         3. GOVERNMENT SCHEME DATASET — 23 SCHEMES ACROSS 4 PORTALS
-            Entrepreneurs 8 · Students 6 · Farmers 5 · Senior Citizens 4
+         3. GOVERNMENT SCHEME DATASET — 21 SCHEMES ACROSS 2 PORTALS
+            Entrepreneurs 11 · Students 10
             rules.fit = portal-specific requirement (business type, education
             level, land holding or BPL status). maxIncome null = no income limit.
          ---------------------------------------------------------------------- */
@@ -2245,7 +2226,7 @@
           category: "Entrepreneurs",
           description: "Collateral-free micro-business loans supporting non-farm manufacturing, trading, and service enterprises through banks and NBFCs.",
           benefits: "Loans up to ₹20 lakh across Shishu (up to ₹50k), Kishore (up to ₹5L), Tarun (up to ₹10L), and Tarun Plus (up to ₹20L).",
-          rules: { minAge: 18, maxAge: 65, maxIncome: 2500000, gender: "All", categories: ALL_CATEGORIES, fit: { values: ["idea", "msme", "artisan", "food"], text: "non-corporate micro & small businesses" } },
+          rules: { minAge: 18, maxAge: 65, maxIncome: 2500000, gender: "All", categories: ALL_CATEGORIES, fit: { values: ["idea", "msme", "artisan", "food", "vendor"], text: "non-corporate micro & small businesses" } },
           documents: ["Aadhaar Card", "PAN Card", "Business Plan / Project Report", "Business Address Proof", "Bank Account Statement"],
           applyLink: "https://www.myscheme.gov.in/schemes/pmmy"
         },
@@ -2333,6 +2314,42 @@
           documents: ["Aadhaar Card & PAN Card", "Detailed Project Report (DPR)", "Udyam / FSSAI Registration (if existing)", "Bank Account Statement", "Unit Address / Land Proof"],
           applyLink: "https://pmfme.mofpi.gov.in/"
         },
+        {
+          id: "pm-svanidhi",
+          role: "entrepreneur",
+          type: "Business Loans",
+          name: "PM SVANidhi (Street Vendor's AtmaNirbhar Nidhi)",
+          category: "Entrepreneurs",
+          description: "Ministry of Housing & Urban Affairs micro-credit scheme for urban street vendors, giving collateral-free working-capital loans in three tranches plus digital-payment support.",
+          benefits: "Working-capital loans of ₹15,000, ₹25,000 and ₹50,000 in three tranches, interest subsidy on timely repayment, digital cashback and a UPI-linked RuPay credit card (up to ₹30,000) after the 2nd loan.",
+          rules: { minAge: 18, maxAge: 99, maxIncome: null, gender: "All", categories: ALL_CATEGORIES, fit: { values: ["vendor"], text: "urban street vendors" } },
+          documents: ["Aadhaar Card (linked to mobile)", "Certificate of Vending / Letter of Recommendation from ULB", "Bank Account Details", "Survey Reference Number (if available)"],
+          applyLink: "https://www.myscheme.gov.in/schemes/pm-svanidhi"
+        },
+        {
+          id: "startup-80iac",
+          role: "entrepreneur",
+          type: "Subsidies & Grants",
+          name: "Startup India Tax Exemption (Section 80-IAC)",
+          category: "Entrepreneurs",
+          description: "Income-tax holiday for DPIIT-recognised startups that are Private Limited companies or LLPs incorporated between 1 April 2016 and 31 March 2030.",
+          benefits: "100% deduction of profits for any 3 consecutive years out of the first 10 years from incorporation, after approval from the Inter-Ministerial Board.",
+          rules: { minAge: 18, maxAge: 99, maxIncome: null, gender: "All", categories: ALL_CATEGORIES, fit: { values: ["startup"], text: "DPIIT-recognised Pvt Ltd / LLP startups" } },
+          documents: ["DPIIT Recognition Certificate", "Certificate of Incorporation (Pvt Ltd / LLP)", "Board Resolution", "Income Tax Returns & Audited Financials", "Pitch Deck / Business Description"],
+          applyLink: "https://www.startupindia.gov.in/content/sih/en/startupgov/startup_recognition_page.html"
+        },
+        {
+          id: "msme-zed",
+          role: "entrepreneur",
+          type: "Subsidies & Grants",
+          name: "MSME Sustainable (ZED) Certification Scheme",
+          category: "Entrepreneurs",
+          description: "Ministry of MSME scheme that helps Udyam-registered MSMEs adopt Zero Defect Zero Effect practices and get Bronze, Silver or Gold quality certification.",
+          benefits: "Subsidy of 80% (micro), 60% (small) and 50% (medium) on certification cost, extra 10% for women/SC/ST-owned units, free certification for women-owned MSMEs, and up to ₹50,000 for testing/certification.",
+          rules: { minAge: 18, maxAge: 99, maxIncome: null, gender: "All", categories: ALL_CATEGORIES, fit: { values: ["msme", "food", "artisan"], text: "Udyam-registered MSMEs" } },
+          documents: ["Udyam Registration Certificate", "PAN of Enterprise", "Owner Aadhaar", "Unit Address Proof", "Bank Account Details"],
+          applyLink: "https://www.myscheme.gov.in/schemes/mszcs"
+        },
 
         // ===================== STUDENTS (6) =====================
         {
@@ -2350,7 +2367,7 @@
         {
           id: "pm-vidyalaxmi",
           role: "student",
-          type: "Education Loans",
+          type: "Loans & Internships",
           name: "PM-Vidyalaxmi (Education Loan)",
           category: "Students",
           description: "Single-window national portal helping students apply for collateral-free education loans for higher studies in India and abroad.",
@@ -2407,117 +2424,53 @@
           documents: ["OBC / EBC / DNT Certificate", "Family Income Certificate (up to ₹2.5 lakh)", "Previous Year Marksheet", "Aadhaar Card", "Bank Account Details"],
           applyLink: "https://scholarships.gov.in/"
         },
-
-        // ===================== FARMERS (5) =====================
         {
-          id: "pm-kisan",
-          role: "farmer",
-          type: "Income & Pension",
-          name: "PM-KISAN (Pradhan Mantri Kisan Samman Nidhi)",
-          category: "Farmers",
-          description: "Central sector scheme providing direct financial income support to eligible landholding farmer families across India.",
-          benefits: "₹6,000 per year transferred directly into Aadhaar-linked bank accounts in three equal ₹2,000 installments.",
-          rules: { minAge: 18, maxAge: 99, maxIncome: 500000, gender: "All", categories: ALL_CATEGORIES, fit: { min: 0.01, text: "land-holding farmer families" } },
-          documents: ["Aadhaar Card", "Land Ownership Records (Khasra/Khatauni)", "Bank Account Passbook", "Active Mobile Number"],
-          applyLink: "https://pmkisan.gov.in/"
+          id: "nmms",
+          role: "student",
+          type: "Merit Scholarships",
+          name: "National Means-cum-Merit Scholarship (NMMS)",
+          category: "Students",
+          description: "Ministry of Education scholarship for meritorious government-school students from low-income families, selected through a state-level test in Class 8.",
+          benefits: "₹12,000 per year (₹1,000 per month) from Class 9 to Class 12, paid through the National Scholarship Portal.",
+          rules: { minAge: 12, maxAge: 19, maxIncome: 350000, gender: "All", categories: ALL_CATEGORIES, fit: { values: ["school"], text: "government-school students in Class 9–12" } },
+          documents: ["NMMS Selection Result", "Family Income Certificate (up to ₹3.5 lakh)", "Class 7/8 Marksheet", "Aadhaar Card", "Bank Account Details"],
+          applyLink: "https://www.myscheme.gov.in/schemes/nmmss"
         },
         {
-          id: "kcc",
-          role: "farmer",
-          type: "Credit & Insurance",
-          name: "Kisan Credit Card (KCC)",
-          category: "Farmers",
-          description: "Credit facility giving farmers timely and affordable short-term working capital for seeds, fertilizers, cultivation, and allied activities.",
-          benefits: "Flexible revolving agricultural credit limit based on landholding with subsidized interest rates on prompt repayment.",
-          rules: { minAge: 18, maxAge: 75, maxIncome: 1000000, gender: "All", categories: ALL_CATEGORIES },
-          documents: ["Aadhaar Card", "Land Record (7/12 or Khasra)", "Passport-size Photographs", "Bank KYC Documents"],
-          applyLink: "https://www.myscheme.gov.in/schemes/kcc"
+          id: "inspire-she",
+          role: "student",
+          type: "Merit Scholarships",
+          name: "INSPIRE Scholarship for Higher Education (SHE)",
+          category: "Students",
+          description: "Department of Science & Technology scholarship for top 1% Class 12 students (or top JEE/NEET rankers) studying B.Sc./B.S./Integrated M.Sc. in natural and basic sciences.",
+          benefits: "₹80,000 per year (₹60,000 scholarship + ₹20,000 summer mentorship grant) for up to 5 years of science studies.",
+          rules: { minAge: 17, maxAge: 22, maxIncome: null, gender: "All", categories: ALL_CATEGORIES, fit: { values: ["ug", "pg"], text: "top-1% science students (B.Sc. / Int. M.Sc.)" } },
+          documents: ["Class 12 Marksheet (top 1% proof)", "Board Eligibility Note", "College Admission / Bonafide Certificate", "Aadhaar Card", "Bank Account Details"],
+          applyLink: "https://www.myscheme.gov.in/schemes/inspire-she"
         },
         {
-          id: "pmfby",
-          role: "farmer",
-          type: "Credit & Insurance",
-          name: "PM Fasal Bima Yojana (PMFBY)",
-          category: "Farmers",
-          description: "Government-sponsored crop insurance scheme shielding farmers from financial losses due to natural calamities, pests, or diseases.",
-          benefits: "Comprehensive crop insurance coverage at low farmer premium rates with fast claim settlement directly to bank accounts.",
-          rules: { minAge: 18, maxAge: 80, maxIncome: 1500000, gender: "All", categories: ALL_CATEGORIES },
-          documents: ["Aadhaar Card", "Land Record (7/12)", "Bank Passbook", "Crop Sowing Certificate"],
-          applyLink: "https://pmfby.gov.in/"
+          id: "post-matric-st",
+          role: "student",
+          type: "Category Scholarships",
+          name: "Post Matric Scholarship for ST Students",
+          category: "Students",
+          description: "Ministry of Tribal Affairs scholarship supporting Scheduled Tribe students studying after Class 10, from Class 11 up to PhD.",
+          benefits: "Reimbursement of compulsory fees plus a monthly maintenance allowance based on the course, paid directly to the student's bank account.",
+          rules: { minAge: 15, maxAge: 35, maxIncome: 250000, gender: "All", categories: ["ST"], fit: { values: ["school", "ug", "pg", "tech"], text: "ST students after Class 10" } },
+          documents: ["ST Caste Certificate", "Family Income Certificate (up to ₹2.5 lakh)", "Previous Exam Marksheet", "Fee Receipt", "Aadhaar & Bank Details"],
+          applyLink: "https://scholarships.gov.in/"
         },
         {
-          id: "pm-kmy",
-          role: "farmer",
-          type: "Income & Pension",
-          name: "PM Kisan Maandhan Yojana (PM-KMY)",
-          category: "Farmers",
-          description: "Voluntary, contributory old-age pension scheme for small and marginal farmers who join between 18 and 40 years of age. The pension fund is managed by LIC.",
-          benefits: "Assured minimum pension of ₹3,000 per month after age 60. The farmer contributes ₹55–₹200 per month (based on entry age) and the Government matches it.",
-          rules: { minAge: 18, maxAge: 40, maxIncome: 500000, gender: "All", categories: ALL_CATEGORIES, fit: { min: 0.01, max: 2, text: "small & marginal farmers (up to 2 hectares)" } },
-          documents: ["Aadhaar Card", "Land Records (up to 2 hectares)", "Savings Bank Account / PM-KISAN Account", "Age Proof", "Mobile Number"],
-          applyLink: "https://maandhan.in/"
-        },
-        {
-          id: "pm-kusum",
-          role: "farmer",
-          type: "Solar & Irrigation",
-          name: "PM-KUSUM (Solar Pumps for Farmers)",
-          category: "Farmers",
-          description: "Ministry of New & Renewable Energy scheme helping farmers install standalone solar pumps (Component B) or solarise grid-connected pumps (Component C) to cut diesel and power costs.",
-          benefits: "Central + State subsidy typically covering about 60% of the solar pump cost (higher in North-East & hill states); balance can be bank-financed. Surplus power can earn extra income.",
-          rules: { minAge: 18, maxAge: 99, maxIncome: 2500000, gender: "All", categories: ALL_CATEGORIES, fit: { min: 0.01, text: "farmers with cultivable land" } },
-          documents: ["Aadhaar Card", "Land Ownership Records", "Bank Account Details", "Passport-size Photograph", "Existing Pump / Borewell Details"],
-          applyLink: "https://pmkusum.mnre.gov.in/"
-        },
-
-        // ===================== SENIOR CITIZENS (4) =====================
-        {
-          id: "ignoaps",
-          role: "senior",
-          type: "Pensions",
-          name: "Indira Gandhi National Old Age Pension (IGNOAPS)",
-          category: "Senior Citizens",
-          description: "Sub-scheme of the National Social Assistance Programme (NSAP) offering monthly pension support to elderly citizens from BPL households.",
-          benefits: "Assured monthly social assistance pension paid directly into bank or post office accounts, often topped up by state governments.",
-          rules: { minAge: 60, maxAge: 120, maxIncome: 150000, gender: "All", categories: ALL_CATEGORIES, fit: { values: ["yes"], text: "BPL households" } },
-          documents: ["Aadhaar Card", "Age Proof / Birth Certificate", "BPL / Income Certificate", "Bank or Post Office Passbook"],
-          applyLink: "https://www.myscheme.gov.in/schemes/nsap-ignoaps"
-        },
-        {
-          id: "scss",
-          role: "senior",
-          type: "Savings & Investment",
-          name: "Senior Citizen Savings Scheme (SCSS)",
-          category: "Senior Citizens",
-          description: "Low-risk government-backed savings account available at post offices and authorized banks for Indian citizens aged 60 and above.",
-          benefits: "Attractive 8.2% annual interest paid quarterly, 5-year tenure (extendable by 3 years), and Section 80C tax deduction up to ₹1.5 lakh.",
-          rules: { minAge: 60, maxAge: 120, maxIncome: null, gender: "All", categories: ALL_CATEGORIES },
-          documents: ["Aadhaar Card", "PAN Card", "Senior Citizen Card / Age Proof", "Address Proof", "2 Passport-size Photographs"],
-          applyLink: "https://www.myscheme.gov.in/schemes/scss"
-        },
-        {
-          id: "ayushman-vay-vandana",
-          role: "senior",
-          type: "Health & Care",
-          name: "Ayushman Vay Vandana Card (AB PM-JAY 70+)",
-          category: "Senior Citizens",
-          description: "Free health cover under Ayushman Bharat PM-JAY for every senior citizen aged 70 and above, irrespective of income. Age is taken from Aadhaar and enrolment is via Aadhaar e-KYC.",
-          benefits: "Free cashless treatment up to ₹5 lakh per year at empanelled public and private hospitals; existing PM-JAY families get an extra ₹5 lakh top-up just for the senior.",
-          rules: { minAge: 70, maxAge: 120, maxIncome: null, gender: "All", categories: ALL_CATEGORIES },
-          documents: ["Aadhaar Card (age as per Aadhaar)", "Mobile Number linked to Aadhaar", "Ration Card (optional, for family details)"],
-          applyLink: "https://beneficiary.nha.gov.in/"
-        },
-        {
-          id: "rvy",
-          role: "senior",
-          type: "Health & Care",
-          name: "Rashtriya Vayoshri Yojana (RVY)",
-          category: "Senior Citizens",
-          description: "Central scheme of the Ministry of Social Justice & Empowerment, run through ALIMCO camps, giving free physical aids to seniors from BPL families or with monthly income up to ₹15,000.",
-          benefits: "Free assistive devices such as walking sticks, walkers, wheelchairs, hearing aids, spectacles and dentures, matched to the senior's age-related disability.",
-          rules: { minAge: 60, maxAge: 120, maxIncome: 180000, gender: "All", categories: ALL_CATEGORIES, fit: { values: ["yes"], text: "BPL / low-income seniors (≤ ₹15,000 per month)" } },
-          documents: ["Aadhaar Card / Age Proof", "BPL Card or Income Certificate", "Medical Certificate (need for device)", "Residence Proof", "Passport-size Photograph"],
-          applyLink: "https://alimco.in/WriteReadData/UserFiles/file/Rashtriya%20Vayoshri%20Yojana.pdf"
+          id: "pm-internship",
+          role: "student",
+          type: "Loans & Internships",
+          name: "PM Internship Scheme",
+          category: "Students",
+          description: "Ministry of Corporate Affairs scheme giving young people 12-month internships in India's top companies. For candidates aged 21–24 who are not in full-time education or employment.",
+          benefits: "₹5,000 monthly stipend, a one-time grant of ₹6,000 and insurance cover under PM Jeevan Jyoti and PM Suraksha Bima Yojana.",
+          rules: { minAge: 21, maxAge: 24, maxIncome: 800000, gender: "All", categories: ALL_CATEGORIES, fit: { values: ["done"], text: "youth not in full-time education or jobs" } },
+          documents: ["Aadhaar Card", "Class 10 / Highest Qualification Certificate", "Family Income Declaration (below ₹8 lakh)", "Bank Account Details", "Passport-size Photograph"],
+          applyLink: "https://pminternship.mca.gov.in/"
         }
       ];
 
@@ -2537,15 +2490,13 @@
         "csss": ["central sector", "csss", "pm-usp", "pm usp"],
         "aicte-pragati": ["pragati"],
         "pm-yasasvi": ["yasasvi"],
-        "pm-kisan": ["pm-kisan", "pm kisan", "samman nidhi"],
-        "kcc": ["kisan credit card", "kcc"],
-        "pmfby": ["fasal bima", "fasal", "pmfby", "crop insurance"],
-        "pm-kmy": ["kisan maandhan", "maandhan", "maan-dhan", "pm-kmy", "farmer pension"],
-        "pm-kusum": ["kusum", "solar pump"],
-        "ignoaps": ["old age pension", "ignoaps", "indira gandhi"],
-        "scss": ["senior citizen savings", "scss"],
-        "ayushman-vay-vandana": ["vay vandana", "ayushman", "pm-jay", "pmjay"],
-        "rvy": ["vayoshri", "assistive", "hearing aid", "wheelchair"]
+        "pm-svanidhi": ["svanidhi", "street vendor"],
+        "startup-80iac": ["80-iac", "80iac", "tax exemption", "tax holiday"],
+        "msme-zed": ["zed", "zero defect"],
+        "nmms": ["nmms", "means-cum-merit", "means cum merit"],
+        "inspire-she": ["inspire"],
+        "post-matric-st": ["st scholarship", "tribal"],
+        "pm-internship": ["internship", "pm internship"]
       };
 
       /* ----------------------------------------------------------------------
@@ -2583,6 +2534,10 @@
         heroTitle: $("heroTitle"),
         heroText: $("heroText"),
         heroHighlights: $("heroHighlights"),
+        heroStatPortal: $("heroStatPortal"),
+        heroStatPortalLabel: $("heroStatPortalLabel"),
+        heroStatTotal: $("heroStatTotal"),
+        heroPopular: $("heroPopular"),
         loginTabBtn: $("loginTabBtn"),
         signupTabBtn: $("signupTabBtn"),
         authPortalTag: $("authPortalTag"),
@@ -2933,7 +2888,7 @@
       }
 
       /* ----------------------------------------------------------------------
-         10. HASH ROUTING   #/entrepreneur  ·  #/farmer/dashboard  ...
+         10. HASH ROUTING   #/entrepreneur  ·  #/student/dashboard  ...
          ---------------------------------------------------------------------- */
       function parseHash() {
         const parts = window.location.hash.replace(/^#\/?/, "").split("/");
@@ -2969,6 +2924,17 @@
         el.heroText.textContent = R.heroText;
         el.heroHighlights.innerHTML = R.highlights
           .map(([icon, text]) => `<li><span>${icon}</span> ${escapeHtml(text)}</li>`)
+          .join("");
+        const portalSchemes = roleSchemes(role);
+        el.heroStatPortal.textContent = String(portalSchemes.length);
+        el.heroStatPortalLabel.textContent = R.label + " schemes";
+        el.heroStatTotal.textContent = String(SCHEMES_DATA.length);
+        el.heroPopular.innerHTML = portalSchemes.slice(0, 4)
+          .map((sc) => {
+            let label = sc.name.replace(/\s*\(.*?\)\s*/g, " ").trim();
+            if (label.length > 34 && label.indexOf(" for ") > 0) label = label.split(" for ")[0];
+            return `<span class="auth-pill">${escapeHtml(label)}</span>`;
+          })
           .join("");
 
         el.authPortalTag.textContent = R.icon + " " + R.portal;
@@ -3511,10 +3477,10 @@
         };
         const allSchemesReply = () => {
           const lines = evaluated.slice(0, 8).map((s) => `• ${s.name} (${s.match.score}% match)`).join("\n");
-          return `Your dashboard lists all ${evaluated.length} schemes. Your best matches:\n${lines}\n\nUse the filter to view any group (Entrepreneurs, Students, Farmers, Senior Citizens).`;
+          return `Your dashboard lists all ${evaluated.length} schemes. Your best matches:\n${lines}\n\nUse the filter to view Entrepreneur or Student schemes.`;
         };
 
-        // 6. A group of schemes ("show farmer schemes", "student scholarships"...)
+        // 6. A group of schemes ("show startup schemes", "student scholarships"...)
         if (hasWord(q, R.generalKeys.filter((k) => k !== "all schemes"))) {
           return groupReply(role);
         }
