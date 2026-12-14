@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SchemeSetu — Entrepreneur & Citizen Scheme Discovery Platform</title>
+  <title>SchemeSetu — Entrepreneur, Student, Farmer & Senior Citizen Scheme Portals</title>
   <style>
     /* ==========================================================================
        1. DESIGN TOKENS — LIGHT & DARK THEMES (Blue/Green Accent)
@@ -1460,6 +1460,110 @@
         bottom: 16px;
       }
     }
+
+    /* ==========================================================================
+       14. ROLE-BASED PORTALS (Entrepreneur / Student / Farmer / Senior Citizen)
+           Re-uses the existing design tokens only — no new colours or fonts.
+       ========================================================================== */
+    .role-picker {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .role-opt {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 10px 6px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .role-opt .role-ico {
+      font-size: 1.3rem;
+      line-height: 1.2;
+    }
+
+    .role-opt:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .role-opt.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+    }
+
+    .role-picker-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-light);
+      margin-bottom: 8px;
+    }
+
+    button.auth-pill {
+      color: #ffffff;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    button.auth-pill:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .auth-demo-creds {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .nav-portal-tag {
+      margin-left: 2px;
+    }
+
+    @media (max-width: 768px) {
+      .role-picker {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .nav-portal-tag {
+        display: none;
+      }
+    }
+
+    /* Small phones: tighten navbar spacing so nothing overflows horizontally */
+    @media (max-width: 480px) {
+      .navbar .container {
+        padding: 0 12px;
+      }
+      .navbar-inner,
+      .nav-actions {
+        gap: 6px;
+      }
+      .nav-brand {
+        gap: 7px;
+        font-size: 1.05rem;
+      }
+      .theme-opt {
+        padding: 5px 8px;
+      }
+      #logoutBtn {
+        padding: 7px 10px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1468,7 +1572,9 @@
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <!-- ========================================================================
-       VIEW 1: LOGIN / SIGN-UP SCREEN
+       VIEW 1: PORTAL SELECTION + LOGIN / SIGN-UP SCREEN
+       Four separate portals: Entrepreneur, Student, Farmer, Senior Citizen.
+       Each portal has its own accounts, dashboard, schemes and saved data.
        ======================================================================== -->
   <section id="authView" class="auth-screen">
     <!-- Top-right Visual Theme Switcher -->
@@ -1484,7 +1590,7 @@
     </div>
 
     <div class="auth-shell">
-      <!-- Left Info Panel -->
+      <!-- Left Info Panel (changes per portal) -->
       <div class="auth-hero">
         <div>
           <div class="brand-lockup">
@@ -1494,32 +1600,37 @@
               <path d="M13.5 18.2L16.6 21.3L23 14.8" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
             <span>SchemeSetu</span>
-            <span class="brand-badge">Founder &amp; Citizen Hub</span>
+            <span id="heroBadge" class="brand-badge">Entrepreneur Portal</span>
           </div>
-          <h1 style="margin-top: 24px;">Unlock Startup Funding &amp; Government Schemes</h1>
-          <p>Built for Indian entrepreneurs, MSMEs, and citizens. Match with collateral-free business loans, seed grants, credit guarantees, scholarships, and rural support in seconds.</p>
-          <ul class="auth-highlights">
-            <li><span>🚀</span> Entrepreneur-first matching: MUDRA, PMEGP, Seed Fund, CGSS &amp; Stand-Up India</li>
-            <li><span>✅</span> Instant match percentage &amp; plain-English AI explanations</li>
-            <li><span>💬</span> Built-in AI Assistant for documents, eligibility &amp; portal steps</li>
-          </ul>
+          <h1 id="heroTitle" style="margin-top: 24px;">Unlock Startup Funding &amp; Government Schemes</h1>
+          <p id="heroText">Built for Indian entrepreneurs, MSMEs, and citizens.</p>
+          <ul id="heroHighlights" class="auth-highlights"></ul>
         </div>
-        <div class="auth-pill-row">
-          <span class="auth-pill primary-pill">🚀 Entrepreneurs</span>
-          <span class="auth-pill">🎓 Students</span>
-          <span class="auth-pill">🌾 Farmers</span>
-          <span class="auth-pill">👴 Senior Citizens</span>
+        <div class="auth-pill-row" role="group" aria-label="Choose a portal">
+          <button type="button" class="auth-pill primary-pill" data-role="entrepreneur">🚀 Entrepreneurs</button>
+          <button type="button" class="auth-pill" data-role="student">🎓 Students</button>
+          <button type="button" class="auth-pill" data-role="farmer">🌾 Farmers</button>
+          <button type="button" class="auth-pill" data-role="senior">👴 Senior Citizens</button>
         </div>
       </div>
 
       <!-- Right Auth Form Panel -->
       <div class="auth-panel">
+        <div class="role-picker-label">Choose your portal</div>
+        <div class="role-picker" role="group" aria-label="Choose your portal">
+          <button type="button" class="role-opt active" data-role="entrepreneur" aria-pressed="true"><span class="role-ico">🚀</span><span>Entrepreneur</span></button>
+          <button type="button" class="role-opt" data-role="student" aria-pressed="false"><span class="role-ico">🎓</span><span>Student</span></button>
+          <button type="button" class="role-opt" data-role="farmer" aria-pressed="false"><span class="role-ico">🌾</span><span>Farmer</span></button>
+          <button type="button" class="role-opt" data-role="senior" aria-pressed="false"><span class="role-ico">👴</span><span>Senior Citizen</span></button>
+        </div>
+
         <div class="auth-tabs" role="tablist">
           <button type="button" id="loginTabBtn" class="auth-tab active" role="tab" aria-selected="true">Log In</button>
           <button type="button" id="signupTabBtn" class="auth-tab" role="tab" aria-selected="false">Sign Up</button>
         </div>
 
-        <h2 id="authHeading">Welcome back</h2>
+        <div><span id="authPortalTag" class="featured-tag">🚀 Entrepreneur Portal</span></div>
+        <h2 id="authHeading" style="margin-top: 10px;">Welcome back</h2>
         <p id="authSubtext" class="auth-subtext">Sign in to access your SchemeSetu dashboard and saved schemes.</p>
 
         <div id="authError" class="auth-error hidden" role="alert"></div>
@@ -1544,21 +1655,24 @@
         </form>
 
         <div class="auth-divider">or</div>
-        <button type="button" id="demoLoginBtn" class="btn btn-outline btn-full">🚀 Continue with Demo Founder Account</button>
+        <button type="button" id="demoLoginBtn" class="btn btn-outline btn-full">🚀 Continue with Demo Entrepreneur Account</button>
 
-        <p class="auth-note">Prototype mode: any valid email + 6-character password works. Session &amp; theme are saved locally.</p>
+        <p class="auth-note">
+          Each portal keeps its own accounts, profile &amp; saved schemes (stored in this browser).<br>
+          <span id="authDemoCreds" class="auth-demo-creds">Demo: demo.entrepreneur@schemesetu.in / demo123</span>
+        </p>
       </div>
     </div>
   </section>
 
   <!-- ========================================================================
-       VIEW 2: MAIN DASHBOARD
+       VIEW 2: ROLE DASHBOARD (content changes per portal)
        ======================================================================== -->
   <div id="dashboardView" class="hidden">
     <!-- Top Navbar -->
     <header class="navbar">
       <div class="container navbar-inner">
-        <a href="#dashboard-top" class="nav-brand">
+        <a href="#dashboard-top" class="nav-brand" id="navBrand">
           <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
             <defs>
               <linearGradient id="schemesetuGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
@@ -1571,6 +1685,7 @@
             <path d="M14 18.2L16.8 21L22.5 15.2" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
           <span>SchemeSetu</span>
+          <span id="navPortalTag" class="featured-tag nav-portal-tag">Entrepreneur Portal</span>
         </a>
 
         <nav class="nav-links" aria-label="Primary navigation">
@@ -1613,13 +1728,13 @@
       <!-- 1. Welcome Header -->
       <section class="welcome-banner" aria-label="Welcome summary">
         <div class="welcome-text">
-          <span class="welcome-eyebrow">🚀 Entrepreneur &amp; MSME Priority Hub</span>
+          <span id="welcomeEyebrow" class="welcome-eyebrow">🚀 Entrepreneur &amp; MSME Portal</span>
           <h1 id="welcomeTitle">Welcome back, Founder!</h1>
-          <p>Check your eligibility across top Indian startup grants, collateral-free MSME loans, credit guarantees, and citizen welfare schemes.</p>
+          <p id="welcomeSubtext">Check your eligibility across top Indian startup grants, collateral-free MSME loans and credit guarantees.</p>
         </div>
         <div class="welcome-stats">
           <div class="stat-box">
-            <div id="statTotal" class="stat-value">13</div>
+            <div id="statTotal" class="stat-value">0</div>
             <div class="stat-label">Total Schemes</div>
           </div>
           <div class="stat-box">
@@ -1633,14 +1748,14 @@
         </div>
       </section>
 
-      <!-- 2. Target Group Category Cards (Entrepreneurs Featured First) -->
+      <!-- 2. Scheme Type Cards (per portal) -->
       <section aria-labelledby="categoriesHeading">
         <div class="section-header">
           <div>
-            <h2 id="categoriesHeading">Explore by Category</h2>
-            <p>Start with Entrepreneurs &amp; Startups or browse other citizen programs.</p>
+            <h2 id="categoriesHeading">Explore by Type</h2>
+            <p id="categoriesSubtext">Pick a scheme type to filter your recommendations.</p>
           </div>
-          <button type="button" id="clearCategoryBtn" class="btn btn-ghost btn-sm hidden">Show All Categories</button>
+          <button type="button" id="clearCategoryBtn" class="btn btn-ghost btn-sm hidden">Show All Types</button>
         </div>
         <div id="categoryGrid" class="category-grid"></div>
       </section>
@@ -1650,7 +1765,7 @@
         <div class="section-header" style="margin-bottom: 18px;">
           <div>
             <h2 id="profileHeading">Your Eligibility Profile</h2>
-            <p>Tailor your details to calculate personalized AI match scores for startup, MSME, and citizen schemes.</p>
+            <p id="profileSubtext">Tailor your details to calculate personalized AI match scores.</p>
           </div>
         </div>
 
@@ -1681,7 +1796,7 @@
             </div>
 
             <div class="form-group">
-              <label for="profIncome">Annual Income (₹)</label>
+              <label for="profIncome">Annual Family Income (₹)</label>
               <input type="number" id="profIncome" class="form-control" min="0" step="10000" placeholder="e.g., 600000" required>
             </div>
 
@@ -1695,20 +1810,12 @@
               </select>
             </div>
 
-            <div class="form-group span-2">
-              <label for="profOccupation">Occupation / Primary Group</label>
-              <select id="profOccupation" class="form-control" required>
-                <option value="Entrepreneur">Entrepreneur</option>
-                <option value="Student">Student</option>
-                <option value="Farmer">Farmer</option>
-                <option value="Senior Citizen">Senior Citizen</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
+            <!-- Portal-specific field (Business type / Education level / Land holding / BPL status) -->
+            <div id="roleFieldGroup" class="form-group span-2"></div>
           </div>
 
           <div class="form-actions">
-            <span class="form-hint">💡 Scores update immediately and save automatically to this browser.</span>
+            <span class="form-hint">💡 Scores update immediately and save automatically to your portal account.</span>
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
               <button type="button" id="resetProfileBtn" class="btn btn-outline">Reset Defaults</button>
               <button type="submit" class="btn btn-accent">✨ Check My Eligibility</button>
@@ -1722,7 +1829,7 @@
         <div class="section-header">
           <div>
             <h2 id="schemesHeading">Recommended Schemes</h2>
-            <p>Ranked from highest to lowest eligibility match for your profile.</p>
+            <p id="schemesSubtext">Ranked from highest to lowest eligibility match for your profile.</p>
           </div>
         </div>
 
@@ -1733,15 +1840,11 @@
               <circle cx="11" cy="11" r="8"></circle>
               <path d="M21 21l-4.35-4.35"></path>
             </svg>
-            <input type="search" id="schemeSearch" class="form-control" placeholder="Search startup loans, subsidies, documents...">
+            <input type="search" id="schemeSearch" class="form-control" placeholder="Search schemes, benefits, documents...">
           </div>
 
-          <select id="categoryFilter" class="form-control filter-select" aria-label="Filter by category">
-            <option value="All">All Categories</option>
-            <option value="Entrepreneurs">Entrepreneurs</option>
-            <option value="Students">Students</option>
-            <option value="Farmers">Farmers</option>
-            <option value="Senior Citizens">Senior Citizens</option>
+          <select id="categoryFilter" class="form-control filter-select" aria-label="Filter by scheme type">
+            <option value="All">All Types</option>
           </select>
 
           <select id="statusFilter" class="form-control filter-select" aria-label="Filter by eligibility status">
@@ -1758,7 +1861,7 @@
         </div>
 
         <div class="results-meta">
-          <span id="resultsCountText">Showing 13 schemes</span>
+          <span id="resultsCountText">Showing 0 schemes</span>
           <button type="button" id="resetFiltersBtn" class="btn btn-ghost btn-sm hidden">Reset Filters</button>
         </div>
 
@@ -1768,7 +1871,7 @@
 
     <footer class="site-footer">
       <div class="container">
-        SchemeSetu Prototype — Entrepreneur &amp; Citizen Government Scheme Discovery. Always verify final guidelines on the official government portals linked on each scheme.
+        SchemeSetu Prototype — Entrepreneur, Student, Farmer &amp; Senior Citizen Scheme Discovery. Always verify final guidelines on the official government portals linked on each scheme.
       </div>
     </footer>
 
@@ -1827,7 +1930,7 @@
           <span style="font-size: 1.35rem;">🤖</span>
           <div>
             <strong>SchemeSetu AI Assistant</strong>
-            <small>Startup funding, MSME loans &amp; scheme help</small>
+            <small id="chatSubtitle">Scheme help for your portal</small>
           </div>
         </div>
         <button type="button" id="chatCloseBtn" class="chat-close-btn" aria-label="Close AI Assistant">✕</button>
@@ -1835,22 +1938,17 @@
 
       <div id="chatMessages" class="chat-messages"></div>
 
-      <div class="chat-suggestions" id="chatSuggestions">
-        <button type="button" class="chat-chip" data-q="What are my top eligible schemes?">My top matches</button>
-        <button type="button" class="chat-chip" data-q="Show entrepreneur and startup funding schemes">Startup loans &amp; grants</button>
-        <button type="button" class="chat-chip" data-q="What documents do entrepreneurs need?">Documents needed</button>
-        <button type="button" class="chat-chip" data-q="How do I apply for a scheme?">How to apply</button>
-      </div>
+      <div class="chat-suggestions" id="chatSuggestions"></div>
 
       <form id="chatForm" class="chat-input-form">
-        <input type="text" id="chatInput" placeholder="Ask about Mudra, PMEGP, Seed Fund, docs..." autocomplete="off">
+        <input type="text" id="chatInput" placeholder="Ask about schemes, documents..." autocomplete="off">
         <button type="submit" class="btn btn-primary btn-sm">Send</button>
       </form>
     </aside>
   </div>
 
   <!-- ========================================================================
-       JAVASCRIPT: DATA, THEME SWITCHER, MATCHING ENGINE, AUTH, UI & AI CHATBOT
+       JAVASCRIPT: PORTALS, ACCOUNTS, SCHEME DATA, MATCHING ENGINE, UI & AI CHATBOT
        ======================================================================== -->
   <script>
     (function () {
@@ -1864,10 +1962,11 @@
         get(key) {
           try {
             const raw = window.localStorage.getItem(key);
-            return raw ? JSON.parse(raw) : null;
+            if (raw !== null) return JSON.parse(raw);
           } catch (e) {
-            return memoryStore[key] || null;
+            /* fall through to memory */
           }
+          return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
         },
         set(key, value) {
           memoryStore[key] = value;
@@ -1888,8 +1987,236 @@
       };
 
       /* ----------------------------------------------------------------------
-         2. INDIAN STATES & CATEGORIES METADATA (Entrepreneurs First, No Women's)
+         2. PORTAL (ROLE) CONFIGURATION — 4 SEPARATE DASHBOARDS
+            Each portal has its own login/sign-up, accounts, dashboard copy,
+            scheme types, profile field, demo account and AI assistant prompts.
          ---------------------------------------------------------------------- */
+      const ROLE_IDS = ["entrepreneur", "student", "farmer", "senior"];
+
+      const ROLES = {
+        entrepreneur: {
+          id: "entrepreneur",
+          label: "Entrepreneur",
+          plural: "Entrepreneurs",
+          icon: "🚀",
+          category: "Entrepreneurs",
+          portal: "Entrepreneur Portal",
+          occupation: "Entrepreneur",
+          heroTitle: "Unlock Startup Funding & Business Schemes",
+          heroText: "Built for Indian founders, MSMEs, artisans and food-processing units. Match with collateral-free loans, seed grants, subsidies and credit guarantees in seconds.",
+          highlights: [
+            ["🚀", "MUDRA, PMEGP, Seed Fund, CGSS, CGTMSE, PMFME & PM Vishwakarma"],
+            ["✅", "Instant match % based on your business type & stage"],
+            ["💬", "AI Assistant for DPR, Udyam, DPIIT & bank-loan steps"]
+          ],
+          signupHeading: "Create your founder account",
+          signupSub: "Sign up to save business schemes and get personalised loan & grant matches.",
+          loginSub: "Sign in to your Entrepreneur dashboard and saved business schemes.",
+          namePlaceholder: "e.g., Rohan Verma",
+          emailPlaceholder: "founder@startup.in",
+          eyebrow: "🚀 Entrepreneur & MSME Portal",
+          welcomeText: "Check your eligibility across startup grants, collateral-free MSME loans, subsidies and credit guarantees.",
+          profileText: "Tell us about you and your business to calculate personalised match scores for loans, grants and subsidies.",
+          searchPlaceholder: "Search startup loans, subsidies, documents...",
+          chatSub: "Startup funding, MSME loans & subsidies",
+          chatPlaceholder: "Ask about Mudra, PMEGP, CGTMSE, docs...",
+          field: {
+            key: "bizType",
+            label: "Business Type / Stage",
+            type: "select",
+            options: [
+              ["idea", "Idea stage / New business (not yet started)"],
+              ["startup", "DPIIT-recognised Startup"],
+              ["msme", "Existing Micro / Small Business (MSME)"],
+              ["artisan", "Traditional Artisan / Craftsperson"],
+              ["food", "Food Processing Unit"]
+            ]
+          },
+          types: [
+            { id: "Business Loans", icon: "🏦", tagline: "Collateral-free bank loans", keys: ["loan", "bank", "finance", "credit"] },
+            { id: "Subsidies & Grants", icon: "💰", tagline: "Seed grants & capital subsidies", keys: ["grant", "subsidy", "seed", "funding", "fund"] },
+            { id: "Credit Guarantees", icon: "🛡️", tagline: "Government-backed loan guarantees", keys: ["guarantee", "collateral"] }
+          ],
+          generalKeys: ["entrepreneur", "business", "startup", "msme", "founder", "all schemes"],
+          chips: [
+            ["My top matches", "What are my top eligible schemes?"],
+            ["Startup loans & grants", "Show entrepreneur and startup funding schemes"],
+            ["Documents needed", "What documents do I need?"],
+            ["How to apply", "How do I apply for a scheme?"]
+          ],
+          docs: ["Aadhaar Card & PAN Card", "Detailed Project Report (DPR) or Pitch Deck", "Udyam Registration / DPIIT Recognition (if applicable)", "Business Address Proof", "Bank Account Statement (6–12 months)"],
+          demo: {
+            email: "demo.entrepreneur@schemesetu.in",
+            profile: { name: "Rohan Verma", age: 26, gender: "Male", state: "Madhya Pradesh", income: 600000, category: "General", extra: { bizType: "msme" } }
+          }
+        },
+
+        student: {
+          id: "student",
+          label: "Student",
+          plural: "Students",
+          icon: "🎓",
+          category: "Students",
+          portal: "Student Portal",
+          occupation: "Student",
+          heroTitle: "Find Scholarships & Education Support",
+          heroText: "Built for Indian school, college and technical students. Match with central scholarships, girls' technical scholarships and collateral-free education loans.",
+          highlights: [
+            ["🎓", "NSP, PM-USP CSSS, AICTE Pragati, PM YASASVI & Post-Matric"],
+            ["✅", "Match % based on your education level, income & category"],
+            ["💬", "AI Assistant for NSP registration, documents & deadlines"]
+          ],
+          signupHeading: "Create your student account",
+          signupSub: "Sign up to save scholarships and get personalised education-support matches.",
+          loginSub: "Sign in to your Student dashboard and saved scholarships.",
+          namePlaceholder: "e.g., Priya Sharma",
+          emailPlaceholder: "student@college.edu.in",
+          eyebrow: "🎓 Student & Scholarship Portal",
+          welcomeText: "Check your eligibility for central scholarships, girls' technical scholarships and education loans.",
+          profileText: "Tell us about your studies and family income to calculate personalised scholarship match scores.",
+          searchPlaceholder: "Search scholarships, education loans, documents...",
+          chatSub: "Scholarships, education loans & NSP help",
+          chatPlaceholder: "Ask about NSP, Pragati, YASASVI, docs...",
+          field: {
+            key: "eduLevel",
+            label: "Current Education Level",
+            type: "select",
+            options: [
+              ["school", "School (Class 9–12)"],
+              ["ug", "Undergraduate (UG) — General"],
+              ["pg", "Postgraduate (PG)"],
+              ["tech", "Technical Degree / Diploma (AICTE)"]
+            ]
+          },
+          types: [
+            { id: "Merit Scholarships", icon: "🏅", tagline: "Merit-cum-means & girls' scholarships", keys: ["merit", "girl", "pragati", "central sector"] },
+            { id: "Category Scholarships", icon: "🤝", tagline: "SC / ST / OBC / EBC / DNT support", keys: ["sc", "st", "obc", "category", "caste", "reserved"] },
+            { id: "Education Loans", icon: "🏦", tagline: "Collateral-free study loans", keys: ["loan", "bank"] }
+          ],
+          generalKeys: ["student", "scholarship", "college", "education", "study", "all schemes"],
+          chips: [
+            ["My top matches", "What are my top eligible schemes?"],
+            ["Scholarships", "Show student scholarship schemes"],
+            ["Documents needed", "What documents do I need?"],
+            ["How to apply", "How do I apply for a scheme?"]
+          ],
+          docs: ["Aadhaar Card (for NSP One Time Registration)", "Family Income Certificate", "Previous Year Marksheet", "Caste Certificate (if applicable)", "Institution Bonafide / Admission Letter", "Aadhaar-seeded Bank Account Passbook"],
+          demo: {
+            email: "demo.student@schemesetu.in",
+            profile: { name: "Priya Sharma", age: 19, gender: "Female", state: "Madhya Pradesh", income: 300000, category: "OBC", extra: { eduLevel: "tech" } }
+          }
+        },
+
+        farmer: {
+          id: "farmer",
+          label: "Farmer",
+          plural: "Farmers",
+          icon: "🌾",
+          category: "Farmers",
+          portal: "Farmer Portal",
+          occupation: "Farmer",
+          heroTitle: "Get Income Support, Credit & Crop Insurance",
+          heroText: "Built for Indian farmers. Match with direct income support, Kisan Credit Card, crop insurance, farmer pension and solar-pump subsidies.",
+          highlights: [
+            ["🌾", "PM-KISAN, KCC, PMFBY, PM Kisan Maandhan & PM-KUSUM"],
+            ["✅", "Match % based on your land holding, age & income"],
+            ["💬", "AI Assistant for land records, e-KYC & application steps"]
+          ],
+          signupHeading: "Create your farmer account",
+          signupSub: "Sign up to save farm schemes and get personalised income, credit & insurance matches.",
+          loginSub: "Sign in to your Farmer dashboard and saved schemes.",
+          namePlaceholder: "e.g., Ramesh Patel",
+          emailPlaceholder: "kisan@example.in",
+          eyebrow: "🌾 Farmer & Kisan Portal",
+          welcomeText: "Check your eligibility for income support, farm credit, crop insurance, pension and solar-pump subsidies.",
+          profileText: "Tell us about you and your land holding to calculate personalised farm-scheme match scores.",
+          searchPlaceholder: "Search income support, crop insurance, documents...",
+          chatSub: "Income support, farm credit & insurance",
+          chatPlaceholder: "Ask about PM-KISAN, KCC, KUSUM, docs...",
+          field: {
+            key: "landHa",
+            label: "Cultivable Land Holding (hectares)",
+            type: "number",
+            min: 0,
+            step: 0.1,
+            placeholder: "e.g., 1.5 (1 hectare ≈ 2.47 acres)"
+          },
+          types: [
+            { id: "Income & Pension", icon: "💵", tagline: "Direct income support & farmer pension", keys: ["income", "pension", "money", "installment", "maandhan"] },
+            { id: "Credit & Insurance", icon: "🛡️", tagline: "Kisan Credit Card & crop insurance", keys: ["credit", "loan", "insurance", "crop", "bima"] },
+            { id: "Solar & Irrigation", icon: "☀️", tagline: "Solar pumps & irrigation subsidy", keys: ["solar", "pump", "irrigation", "water", "energy"] }
+          ],
+          generalKeys: ["farmer", "farming", "agri", "kisan", "farm", "all schemes"],
+          chips: [
+            ["My top matches", "What are my top eligible schemes?"],
+            ["Farmer schemes", "Show all farmer schemes"],
+            ["Documents needed", "What documents do I need?"],
+            ["How to apply", "How do I apply for a scheme?"]
+          ],
+          docs: ["Aadhaar Card", "Land Ownership Records (Khasra / Khatauni / 7-12)", "Aadhaar-linked Bank Account Passbook", "Active Mobile Number (for OTP / e-KYC)", "Crop Sowing Certificate (for crop insurance)"],
+          demo: {
+            email: "demo.farmer@schemesetu.in",
+            profile: { name: "Ramesh Patel", age: 34, gender: "Male", state: "Madhya Pradesh", income: 150000, category: "OBC", extra: { landHa: 1.5 } }
+          }
+        },
+
+        senior: {
+          id: "senior",
+          label: "Senior Citizen",
+          plural: "Senior Citizens",
+          icon: "👴",
+          category: "Senior Citizens",
+          portal: "Senior Citizen Portal",
+          occupation: "Senior Citizen",
+          heroTitle: "Pensions, Savings & Health Care for Seniors",
+          heroText: "Built for Indian senior citizens and their families. Match with old-age pension, high-interest savings, free health cover and free assistive devices.",
+          highlights: [
+            ["👴", "IGNOAPS, SCSS, Ayushman Vay Vandana & Rashtriya Vayoshri"],
+            ["✅", "Match % based on your age, income & BPL status"],
+            ["💬", "AI Assistant for documents, e-KYC & where to apply"]
+          ],
+          signupHeading: "Create your senior citizen account",
+          signupSub: "Sign up (or let a family member sign up for you) to save schemes and get personalised matches.",
+          loginSub: "Sign in to your Senior Citizen dashboard and saved schemes.",
+          namePlaceholder: "e.g., Kamla Devi",
+          emailPlaceholder: "family@example.in",
+          eyebrow: "👴 Senior Citizen Care Portal",
+          welcomeText: "Check your eligibility for old-age pension, safe savings, free health cover and free assistive devices.",
+          profileText: "Tell us about you to calculate personalised pension, savings and health-scheme match scores.",
+          searchPlaceholder: "Search pension, savings, health cover, documents...",
+          chatSub: "Pension, savings & health care help",
+          chatPlaceholder: "Ask about pension, SCSS, Ayushman, docs...",
+          field: {
+            key: "bpl",
+            label: "Below Poverty Line (BPL) Card Holder?",
+            type: "select",
+            options: [
+              ["yes", "Yes — I hold a BPL card"],
+              ["no", "No"]
+            ]
+          },
+          types: [
+            { id: "Pensions", icon: "🏛️", tagline: "Monthly old-age pension", keys: ["pension", "monthly"] },
+            { id: "Savings & Investment", icon: "💹", tagline: "Safe, high-interest savings", keys: ["saving", "interest", "invest", "deposit", "scss"] },
+            { id: "Health & Care", icon: "🩺", tagline: "Free health cover & assistive devices", keys: ["health", "hospital", "treatment", "medical", "device", "hearing", "walking", "spectacles"] }
+          ],
+          generalKeys: ["senior", "elderly", "old", "retired", "aged", "all schemes"],
+          chips: [
+            ["My top matches", "What are my top eligible schemes?"],
+            ["Senior schemes", "Show all senior citizen schemes"],
+            ["Documents needed", "What documents do I need?"],
+            ["How to apply", "How do I apply for a scheme?"]
+          ],
+          docs: ["Aadhaar Card (age as per Aadhaar)", "Age Proof / Birth Certificate", "BPL Card / Income Certificate (for pension & devices)", "PAN Card (for SCSS)", "Bank or Post Office Passbook"],
+          demo: {
+            email: "demo.senior@schemesetu.in",
+            profile: { name: "Kamla Devi", age: 72, gender: "Female", state: "Madhya Pradesh", income: 90000, category: "SC", extra: { bpl: "yes" } }
+          }
+        }
+      };
+
+      const DEMO_PASSWORD = "demo123";
+
       const INDIAN_STATES = [
         "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh",
         "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka",
@@ -1900,268 +2227,437 @@
         "Delhi (NCT)", "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry"
       ];
 
-      const CATEGORY_META = [
-        { id: "Entrepreneurs", icon: "🚀", tagline: "Business loans, subsidies & startup grants", featured: true },
-        { id: "Students", icon: "🎓", tagline: "Scholarships & higher education loans" },
-        { id: "Farmers", icon: "🌾", tagline: "Income support, credit & crop insurance" },
-        { id: "Senior Citizens", icon: "👴", tagline: "Pensions & high-interest savings" }
-      ];
+      const ALL_CATEGORIES = ["General", "OBC", "SC", "ST"];
 
       /* ----------------------------------------------------------------------
-         3. HARD-CODED GOVERNMENT SCHEME DATASET (13 SCHEMES — 5 ENTREPRENEUR)
-            Edit or add objects in SCHEMES_DATA below to update the platform.
+         3. GOVERNMENT SCHEME DATASET — 23 SCHEMES ACROSS 4 PORTALS
+            Entrepreneurs 8 · Students 6 · Farmers 5 · Senior Citizens 4
+            rules.fit = portal-specific requirement (business type, education
+            level, land holding or BPL status). maxIncome null = no income limit.
          ---------------------------------------------------------------------- */
       const SCHEMES_DATA = [
-        // --- ENTREPRENEURS (PRIMARY FOCUS) ---
+        // ===================== ENTREPRENEURS (8) =====================
         {
           id: "pmmy",
+          role: "entrepreneur",
+          type: "Business Loans",
           name: "PM Mudra Yojana (PMMY)",
           category: "Entrepreneurs",
           description: "Collateral-free micro-business loans supporting non-farm manufacturing, trading, and service enterprises through banks and NBFCs.",
           benefits: "Loans up to ₹20 lakh across Shishu (up to ₹50k), Kishore (up to ₹5L), Tarun (up to ₹10L), and Tarun Plus (up to ₹20L).",
-          rules: { minAge: 18, maxAge: 65, maxIncome: 2500000, gender: "All", occupation: ["Entrepreneur", "Other"], categories: ["General", "OBC", "SC", "ST"] },
+          rules: { minAge: 18, maxAge: 65, maxIncome: 2500000, gender: "All", categories: ALL_CATEGORIES, fit: { values: ["idea", "msme", "artisan", "food"], text: "non-corporate micro & small businesses" } },
           documents: ["Aadhaar Card", "PAN Card", "Business Plan / Project Report", "Business Address Proof", "Bank Account Statement"],
-          applyLink: "https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2069170&reg=3&lang=2"
+          applyLink: "https://www.myscheme.gov.in/schemes/pmmy"
         },
         {
           id: "sisfs",
+          role: "entrepreneur",
+          type: "Subsidies & Grants",
           name: "Startup India Seed Fund Scheme (SISFS)",
           category: "Entrepreneurs",
           description: "Early-stage capital program by DPIIT providing grants and debt support to recognized Indian startups through empanelled incubators.",
           benefits: "Up to ₹20 lakh grant for proof of concept/prototype development and up to ₹50 lakh debt/convertible funding for market entry.",
-          rules: { minAge: 18, maxAge: 60, maxIncome: 5000000, gender: "All", occupation: ["Entrepreneur", "Student"], categories: ["General", "OBC", "SC", "ST"] },
+          rules: { minAge: 18, maxAge: 60, maxIncome: 5000000, gender: "All", categories: ALL_CATEGORIES, fit: { values: ["startup"], text: "DPIIT-recognised startups" } },
           documents: ["DPIIT Recognition Certificate", "Company Incorporation Certificate", "Startup Pitch Deck", "Founder Aadhaar & PAN"],
           applyLink: "https://seedfund.startupindia.gov.in/"
         },
         {
           id: "pmegp",
+          role: "entrepreneur",
+          type: "Subsidies & Grants",
           name: "PM's Employment Generation Programme (PMEGP)",
           category: "Entrepreneurs",
           description: "Credit-linked subsidy program helping entrepreneurs set up new non-farm micro enterprises in manufacturing and service sectors.",
           benefits: "15%–35% margin money subsidy on project costs up to ₹50 lakh (manufacturing) and ₹20 lakh (services), with bank financing for the balance.",
-          rules: { minAge: 18, maxAge: 65, maxIncome: 5000000, gender: "All", occupation: ["Entrepreneur", "Other"], categories: ["General", "OBC", "SC", "ST"] },
+          rules: { minAge: 18, maxAge: 65, maxIncome: 5000000, gender: "All", categories: ALL_CATEGORIES, fit: { values: ["idea", "artisan", "food"], text: "new micro-enterprises (not existing units)" } },
           documents: ["Aadhaar & Address Proof", "Educational Qualification Certificate", "Detailed Project Report (DPR)", "Caste Certificate (if applicable)", "Bank Account Details"],
           applyLink: "https://www.myscheme.gov.in/schemes/pmegp"
         },
         {
           id: "cgss",
+          role: "entrepreneur",
+          type: "Credit Guarantees",
           name: "Credit Guarantee Scheme for Startups (CGSS)",
           category: "Entrepreneurs",
           description: "DPIIT-backed credit guarantee scheme enabling DPIIT-recognised startups to raise collateral-free debt funding from member lenders.",
           benefits: "Government credit guarantee cover on debt facilities up to ₹20 crore per eligible startup (up to 85% cover for loans up to ₹10 crore).",
-          rules: { minAge: 18, maxAge: 65, maxIncome: 10000000, gender: "All", occupation: ["Entrepreneur"], categories: ["General", "OBC", "SC", "ST"] },
+          rules: { minAge: 18, maxAge: 65, maxIncome: 10000000, gender: "All", categories: ALL_CATEGORIES, fit: { values: ["startup"], text: "DPIIT-recognised startups" } },
           documents: ["DPIIT Startup Recognition Number", "Entity PAN & Udyam Registration", "Business Project Report", "Bank KYC & Financial Statements"],
           applyLink: "https://www.myscheme.gov.in/schemes/cgss"
         },
         {
           id: "standup-india",
+          role: "entrepreneur",
+          type: "Business Loans",
           name: "Stand-Up India",
           category: "Entrepreneurs",
           description: "Flagship entrepreneurship financing scheme empowering SC/ST and women entrepreneurs to launch new greenfield enterprises.",
           benefits: "Bank loans between ₹10 lakh and ₹1 crore for manufacturing, services, agri-allied, or trading greenfield ventures.",
-          rules: { minAge: 18, maxAge: 65, maxIncome: 2500000, gender: "FemaleOrSCST", occupation: ["Entrepreneur"], categories: ["SC", "ST", "General", "OBC"] },
+          rules: { minAge: 18, maxAge: 65, maxIncome: 2500000, gender: "FemaleOrSCST", categories: ALL_CATEGORIES, fit: { values: ["idea", "startup"], text: "new (greenfield) ventures" } },
           documents: ["Aadhaar Card", "PAN Card", "Caste Certificate (if SC/ST)", "Greenfield Project Report", "Bank & Address Proof"],
           applyLink: "https://www.myscheme.gov.in/schemes/sui"
         },
+        {
+          id: "pm-vishwakarma",
+          role: "entrepreneur",
+          type: "Business Loans",
+          name: "PM Vishwakarma Yojana",
+          category: "Entrepreneurs",
+          description: "Central scheme by the Ministry of MSME supporting traditional artisans and craftspeople in 18 trades (carpenters, potters, tailors, blacksmiths and more) with recognition, training, tools and credit.",
+          benefits: "PM Vishwakarma certificate & ID card, skill training, toolkit incentive up to ₹15,000 (e-voucher) and collateral-free loans up to ₹3 lakh (₹1L + ₹2L tranches) at 5% interest.",
+          rules: { minAge: 18, maxAge: 99, maxIncome: 1000000, gender: "All", categories: ALL_CATEGORIES, fit: { values: ["artisan"], text: "traditional artisans & craftspeople (18 trades)" } },
+          documents: ["Aadhaar Card", "Mobile number linked to Aadhaar", "Bank Account Details", "Ration Card (family details)", "Trade / Caste Certificate (if applicable)"],
+          applyLink: "https://pmvishwakarma.gov.in/"
+        },
+        {
+          id: "cgtmse",
+          role: "entrepreneur",
+          type: "Credit Guarantees",
+          name: "Credit Guarantee Fund Trust for Micro & Small Enterprises (CGTMSE)",
+          category: "Entrepreneurs",
+          description: "Ministry of MSME & SIDBI trust that guarantees bank loans to new and existing micro and small enterprises, so they can borrow without collateral or third-party guarantee.",
+          benefits: "Collateral-free term loans and working capital with guarantee cover of 75%–90% on credit facilities up to ₹10 crore per borrower.",
+          rules: { minAge: 18, maxAge: 70, maxIncome: 10000000, gender: "All", categories: ALL_CATEGORIES, fit: { values: ["idea", "msme", "artisan", "food"], text: "new or existing micro & small enterprises" } },
+          documents: ["Udyam Registration Certificate", "Entity / Promoter PAN & Aadhaar", "Project Report / Business Plan", "Bank KYC & Financial Statements", "Business Address Proof"],
+          applyLink: "https://www.cgtmse.in/"
+        },
+        {
+          id: "pmfme",
+          role: "entrepreneur",
+          type: "Subsidies & Grants",
+          name: "PM Formalisation of Micro Food Processing Enterprises (PMFME)",
+          category: "Entrepreneurs",
+          description: "Ministry of Food Processing Industries scheme to set up or upgrade micro food-processing units (pickles, bakery, spices, dairy, etc.) under the One District One Product approach.",
+          benefits: "35% credit-linked capital subsidy on eligible project cost (max ₹10 lakh per unit), plus training, branding & marketing support.",
+          rules: { minAge: 18, maxAge: 99, maxIncome: 5000000, gender: "All", categories: ALL_CATEGORIES, fit: { values: ["food"], text: "micro food-processing units" } },
+          documents: ["Aadhaar Card & PAN Card", "Detailed Project Report (DPR)", "Udyam / FSSAI Registration (if existing)", "Bank Account Statement", "Unit Address / Land Proof"],
+          applyLink: "https://pmfme.mofpi.gov.in/"
+        },
 
-        // --- STUDENTS ---
+        // ===================== STUDENTS (6) =====================
         {
           id: "nsp",
+          role: "student",
+          type: "Merit Scholarships",
           name: "National Scholarship Portal (NSP)",
           category: "Students",
           description: "Unified national digital portal offering central and state government scholarships for school and college students via One Time Registration (OTR).",
           benefits: "Direct bank transfer covering tuition fees and maintenance allowances across merit-based and means-based central schemes.",
-          rules: { minAge: 14, maxAge: 30, maxIncome: 800000, gender: "All", occupation: ["Student"], categories: ["General", "OBC", "SC", "ST"] },
+          rules: { minAge: 14, maxAge: 30, maxIncome: 800000, gender: "All", categories: ALL_CATEGORIES },
           documents: ["Aadhaar Card (for OTR)", "Family Income Certificate", "Previous Year Marksheet", "Bank Account Passbook", "Institution Bonafide Certificate"],
           applyLink: "https://scholarships.gov.in/"
         },
         {
           id: "pm-vidyalaxmi",
+          role: "student",
+          type: "Education Loans",
           name: "PM-Vidyalaxmi (Education Loan)",
           category: "Students",
           description: "Single-window national portal helping students apply for collateral-free education loans for higher studies in India and abroad.",
           benefits: "Easy access to bank education loans with interest subvention support for eligible students pursuing quality higher education.",
-          rules: { minAge: 17, maxAge: 35, maxIncome: 800000, gender: "All", occupation: ["Student"], categories: ["General", "OBC", "SC", "ST"] },
+          rules: { minAge: 17, maxAge: 35, maxIncome: 800000, gender: "All", categories: ALL_CATEGORIES, fit: { values: ["ug", "pg", "tech"], text: "higher-education (UG / PG / technical) students" } },
           documents: ["Aadhaar Card", "PAN Card", "Address Proof", "College Admission Letter", "Family Income Proof"],
           applyLink: "https://pmvidyalaxmi.co.in/"
         },
         {
           id: "post-matric",
+          role: "student",
+          type: "Category Scholarships",
           name: "Post Matric Scholarship",
           category: "Students",
           description: "Centrally sponsored scholarship supporting students from SC, ST, and OBC communities pursuing post-matriculation and higher education.",
           benefits: "Reimbursement of compulsory non-refundable fees plus monthly maintenance allowance (₹230 to ₹1,200/month depending on course).",
-          rules: { minAge: 15, maxAge: 30, maxIncome: 250000, gender: "All", occupation: ["Student"], categories: ["SC", "ST", "OBC"] },
+          rules: { minAge: 15, maxAge: 30, maxIncome: 250000, gender: "All", categories: ["SC", "ST", "OBC"], fit: { values: ["school", "ug", "pg", "tech"], text: "students after Class 10" } },
           documents: ["Aadhaar Card", "Caste Certificate", "Family Income Certificate", "Qualifying Exam Marksheet", "Current Fee Receipt", "Bank Passbook"],
           applyLink: "https://www.myscheme.gov.in/schemes/pmsfss"
         },
+        {
+          id: "csss",
+          role: "student",
+          type: "Merit Scholarships",
+          name: "PM-USP Central Sector Scholarship for College & University Students (CSSS)",
+          category: "Students",
+          description: "Ministry of Education merit-cum-means scholarship for students above the 80th percentile in Class 12 who are pursuing regular UG/PG courses.",
+          benefits: "Annual scholarship paid by DBT to Aadhaar-seeded bank accounts — ₹12,000/yr for the first 3 years of graduation and ₹20,000/yr at PG level (as per current guidelines).",
+          rules: { minAge: 17, maxAge: 30, maxIncome: 450000, gender: "All", categories: ALL_CATEGORIES, fit: { values: ["ug", "pg", "tech"], text: "regular UG / PG students (80th percentile in Class 12)" } },
+          documents: ["Class 12 Marksheet", "Family Income Certificate (up to ₹4.5 lakh)", "Aadhaar Card", "College Admission / Bonafide Certificate", "Aadhaar-seeded Bank Account"],
+          applyLink: "https://www.myscheme.gov.in/schemes/csss-cus"
+        },
+        {
+          id: "aicte-pragati",
+          role: "student",
+          type: "Merit Scholarships",
+          name: "AICTE Pragati Scholarship for Girl Students",
+          category: "Students",
+          description: "Ministry of Education scheme implemented by AICTE to support girls pursuing technical degree or diploma courses in AICTE-approved institutions (max two girls per family).",
+          benefits: "₹50,000 per year for every year of the course (up to 4 years for degree / 3 years for diploma), paid through the National Scholarship Portal.",
+          rules: { minAge: 16, maxAge: 30, maxIncome: 800000, gender: "Female", categories: ALL_CATEGORIES, fit: { values: ["tech"], text: "girls in AICTE technical degree / diploma courses" } },
+          documents: ["Class 10 & 12 Marksheets", "Family Income Certificate (below ₹8 lakh)", "Admission Letter & Fee Receipt", "Aadhaar Card", "Bank Account Details"],
+          applyLink: "https://www.myscheme.gov.in/schemes/psgs-deg"
+        },
+        {
+          id: "pm-yasasvi",
+          role: "student",
+          type: "Category Scholarships",
+          name: "PM YASASVI Scholarship (OBC / EBC / DNT)",
+          category: "Students",
+          description: "Umbrella scheme of the Ministry of Social Justice & Empowerment for OBC, EBC and DNT students — pre-matric, post-matric and top-class school/college scholarships.",
+          benefits: "Academic allowance and full tuition support depending on the sub-scheme (e.g., up to ₹75,000/yr for Class 9 and ₹1,25,000/yr for Class 11 in top-class schools).",
+          rules: { minAge: 13, maxAge: 30, maxIncome: 250000, gender: "All", categories: ["OBC"], fit: null },
+          documents: ["OBC / EBC / DNT Certificate", "Family Income Certificate (up to ₹2.5 lakh)", "Previous Year Marksheet", "Aadhaar Card", "Bank Account Details"],
+          applyLink: "https://scholarships.gov.in/"
+        },
 
-        // --- FARMERS ---
+        // ===================== FARMERS (5) =====================
         {
           id: "pm-kisan",
+          role: "farmer",
+          type: "Income & Pension",
           name: "PM-KISAN (Pradhan Mantri Kisan Samman Nidhi)",
           category: "Farmers",
           description: "Central sector scheme providing direct financial income support to eligible landholding farmer families across India.",
           benefits: "₹6,000 per year transferred directly into Aadhaar-linked bank accounts in three equal ₹2,000 installments.",
-          rules: { minAge: 18, maxAge: 99, maxIncome: 500000, gender: "All", occupation: ["Farmer"], categories: ["General", "OBC", "SC", "ST"] },
+          rules: { minAge: 18, maxAge: 99, maxIncome: 500000, gender: "All", categories: ALL_CATEGORIES, fit: { min: 0.01, text: "land-holding farmer families" } },
           documents: ["Aadhaar Card", "Land Ownership Records (Khasra/Khatauni)", "Bank Account Passbook", "Active Mobile Number"],
           applyLink: "https://pmkisan.gov.in/"
         },
         {
           id: "kcc",
+          role: "farmer",
+          type: "Credit & Insurance",
           name: "Kisan Credit Card (KCC)",
           category: "Farmers",
           description: "Credit facility giving farmers timely and affordable short-term working capital for seeds, fertilizers, cultivation, and allied activities.",
           benefits: "Flexible revolving agricultural credit limit based on landholding with subsidized interest rates on prompt repayment.",
-          rules: { minAge: 18, maxAge: 75, maxIncome: 1000000, gender: "All", occupation: ["Farmer"], categories: ["General", "OBC", "SC", "ST"] },
+          rules: { minAge: 18, maxAge: 75, maxIncome: 1000000, gender: "All", categories: ALL_CATEGORIES },
           documents: ["Aadhaar Card", "Land Record (7/12 or Khasra)", "Passport-size Photographs", "Bank KYC Documents"],
           applyLink: "https://www.myscheme.gov.in/schemes/kcc"
         },
         {
           id: "pmfby",
+          role: "farmer",
+          type: "Credit & Insurance",
           name: "PM Fasal Bima Yojana (PMFBY)",
           category: "Farmers",
           description: "Government-sponsored crop insurance scheme shielding farmers from financial losses due to natural calamities, pests, or diseases.",
           benefits: "Comprehensive crop insurance coverage at low farmer premium rates with fast claim settlement directly to bank accounts.",
-          rules: { minAge: 18, maxAge: 80, maxIncome: 1500000, gender: "All", occupation: ["Farmer"], categories: ["General", "OBC", "SC", "ST"] },
+          rules: { minAge: 18, maxAge: 80, maxIncome: 1500000, gender: "All", categories: ALL_CATEGORIES },
           documents: ["Aadhaar Card", "Land Record (7/12)", "Bank Passbook", "Crop Sowing Certificate"],
           applyLink: "https://pmfby.gov.in/"
         },
+        {
+          id: "pm-kmy",
+          role: "farmer",
+          type: "Income & Pension",
+          name: "PM Kisan Maandhan Yojana (PM-KMY)",
+          category: "Farmers",
+          description: "Voluntary, contributory old-age pension scheme for small and marginal farmers who join between 18 and 40 years of age. The pension fund is managed by LIC.",
+          benefits: "Assured minimum pension of ₹3,000 per month after age 60. The farmer contributes ₹55–₹200 per month (based on entry age) and the Government matches it.",
+          rules: { minAge: 18, maxAge: 40, maxIncome: 500000, gender: "All", categories: ALL_CATEGORIES, fit: { min: 0.01, max: 2, text: "small & marginal farmers (up to 2 hectares)" } },
+          documents: ["Aadhaar Card", "Land Records (up to 2 hectares)", "Savings Bank Account / PM-KISAN Account", "Age Proof", "Mobile Number"],
+          applyLink: "https://maandhan.in/"
+        },
+        {
+          id: "pm-kusum",
+          role: "farmer",
+          type: "Solar & Irrigation",
+          name: "PM-KUSUM (Solar Pumps for Farmers)",
+          category: "Farmers",
+          description: "Ministry of New & Renewable Energy scheme helping farmers install standalone solar pumps (Component B) or solarise grid-connected pumps (Component C) to cut diesel and power costs.",
+          benefits: "Central + State subsidy typically covering about 60% of the solar pump cost (higher in North-East & hill states); balance can be bank-financed. Surplus power can earn extra income.",
+          rules: { minAge: 18, maxAge: 99, maxIncome: 2500000, gender: "All", categories: ALL_CATEGORIES, fit: { min: 0.01, text: "farmers with cultivable land" } },
+          documents: ["Aadhaar Card", "Land Ownership Records", "Bank Account Details", "Passport-size Photograph", "Existing Pump / Borewell Details"],
+          applyLink: "https://pmkusum.mnre.gov.in/"
+        },
 
-        // --- SENIOR CITIZENS ---
+        // ===================== SENIOR CITIZENS (4) =====================
         {
           id: "ignoaps",
+          role: "senior",
+          type: "Pensions",
           name: "Indira Gandhi National Old Age Pension (IGNOAPS)",
           category: "Senior Citizens",
           description: "Sub-scheme of the National Social Assistance Programme (NSAP) offering monthly pension support to elderly citizens from BPL households.",
           benefits: "Assured monthly social assistance pension paid directly into bank or post office accounts, often topped up by state governments.",
-          rules: { minAge: 60, maxAge: 120, maxIncome: 150000, gender: "All", occupation: ["Senior Citizen", "Other"], categories: ["General", "OBC", "SC", "ST"] },
+          rules: { minAge: 60, maxAge: 120, maxIncome: 150000, gender: "All", categories: ALL_CATEGORIES, fit: { values: ["yes"], text: "BPL households" } },
           documents: ["Aadhaar Card", "Age Proof / Birth Certificate", "BPL / Income Certificate", "Bank or Post Office Passbook"],
           applyLink: "https://www.myscheme.gov.in/schemes/nsap-ignoaps"
         },
         {
           id: "scss",
+          role: "senior",
+          type: "Savings & Investment",
           name: "Senior Citizen Savings Scheme (SCSS)",
           category: "Senior Citizens",
           description: "Low-risk government-backed savings account available at post offices and authorized banks for Indian citizens aged 60 and above.",
           benefits: "Attractive 8.2% annual interest paid quarterly, 5-year tenure (extendable by 3 years), and Section 80C tax deduction up to ₹1.5 lakh.",
-          rules: { minAge: 60, maxAge: 120, maxIncome: 5000000, gender: "All", occupation: ["Senior Citizen", "Other"], categories: ["General", "OBC", "SC", "ST"] },
+          rules: { minAge: 60, maxAge: 120, maxIncome: null, gender: "All", categories: ALL_CATEGORIES },
           documents: ["Aadhaar Card", "PAN Card", "Senior Citizen Card / Age Proof", "Address Proof", "2 Passport-size Photographs"],
           applyLink: "https://www.myscheme.gov.in/schemes/scss"
+        },
+        {
+          id: "ayushman-vay-vandana",
+          role: "senior",
+          type: "Health & Care",
+          name: "Ayushman Vay Vandana Card (AB PM-JAY 70+)",
+          category: "Senior Citizens",
+          description: "Free health cover under Ayushman Bharat PM-JAY for every senior citizen aged 70 and above, irrespective of income. Age is taken from Aadhaar and enrolment is via Aadhaar e-KYC.",
+          benefits: "Free cashless treatment up to ₹5 lakh per year at empanelled public and private hospitals; existing PM-JAY families get an extra ₹5 lakh top-up just for the senior.",
+          rules: { minAge: 70, maxAge: 120, maxIncome: null, gender: "All", categories: ALL_CATEGORIES },
+          documents: ["Aadhaar Card (age as per Aadhaar)", "Mobile Number linked to Aadhaar", "Ration Card (optional, for family details)"],
+          applyLink: "https://beneficiary.nha.gov.in/"
+        },
+        {
+          id: "rvy",
+          role: "senior",
+          type: "Health & Care",
+          name: "Rashtriya Vayoshri Yojana (RVY)",
+          category: "Senior Citizens",
+          description: "Central scheme of the Ministry of Social Justice & Empowerment, run through ALIMCO camps, giving free physical aids to seniors from BPL families or with monthly income up to ₹15,000.",
+          benefits: "Free assistive devices such as walking sticks, walkers, wheelchairs, hearing aids, spectacles and dentures, matched to the senior's age-related disability.",
+          rules: { minAge: 60, maxAge: 120, maxIncome: 180000, gender: "All", categories: ALL_CATEGORIES, fit: { values: ["yes"], text: "BPL / low-income seniors (≤ ₹15,000 per month)" } },
+          documents: ["Aadhaar Card / Age Proof", "BPL Card or Income Certificate", "Medical Certificate (need for device)", "Residence Proof", "Passport-size Photograph"],
+          applyLink: "https://www.india.gov.in/spotlight/rashtriya-vayoshri-yojana"
         }
       ];
 
-      /* ----------------------------------------------------------------------
-         4. APPLICATION STATE (Entrepreneur-focused defaults + Theme persistence)
-         ---------------------------------------------------------------------- */
-      const DEFAULT_PROFILE = {
-        name: "Rohan Verma",
-        age: 26,
-        gender: "Male",
-        state: "Madhya Pradesh",
-        income: 600000,
-        category: "General",
-        occupation: "Entrepreneur"
+      // Keywords that point the AI assistant to a specific scheme (longest match wins)
+      const SCHEME_ALIASES = {
+        "pmmy": ["mudra", "pmmy"],
+        "sisfs": ["seed fund", "sisfs"],
+        "pmegp": ["pmegp", "employment generation"],
+        "cgss": ["cgss", "guarantee scheme for startups"],
+        "standup-india": ["stand-up", "stand up india", "standup"],
+        "pm-vishwakarma": ["vishwakarma"],
+        "cgtmse": ["cgtmse"],
+        "pmfme": ["pmfme", "food processing"],
+        "nsp": ["national scholarship portal", "nsp"],
+        "pm-vidyalaxmi": ["vidyalaxmi", "vidya laxmi", "education loan"],
+        "post-matric": ["post matric", "post-matric"],
+        "csss": ["central sector", "csss", "pm-usp", "pm usp"],
+        "aicte-pragati": ["pragati"],
+        "pm-yasasvi": ["yasasvi"],
+        "pm-kisan": ["pm-kisan", "pm kisan", "samman nidhi"],
+        "kcc": ["kisan credit card", "kcc"],
+        "pmfby": ["fasal bima", "fasal", "pmfby", "crop insurance"],
+        "pm-kmy": ["kisan maandhan", "maandhan", "maan-dhan", "pm-kmy", "farmer pension"],
+        "pm-kusum": ["kusum", "solar pump"],
+        "ignoaps": ["old age pension", "ignoaps", "indira gandhi"],
+        "scss": ["senior citizen savings", "scss"],
+        "ayushman-vay-vandana": ["vay vandana", "ayushman", "pm-jay", "pmjay"],
+        "rvy": ["vayoshri", "assistive", "hearing aid", "wheelchair"]
       };
 
-      const savedProfileRaw = Storage.get("schemesetu_profile");
-      const validOccupations = ["Entrepreneur", "Student", "Farmer", "Senior Citizen", "Other"];
-      const initialProfile = savedProfileRaw && validOccupations.includes(savedProfileRaw.occupation)
-        ? savedProfileRaw
-        : { ...DEFAULT_PROFILE };
-
-      const validSchemeIds = new Set(SCHEMES_DATA.map((s) => s.id));
-      const initialSaved = (Array.isArray(Storage.get("schemesetu_saved")) ? Storage.get("schemesetu_saved") : [])
-        .filter((id) => validSchemeIds.has(id));
+      /* ----------------------------------------------------------------------
+         4. APPLICATION STATE
+         ---------------------------------------------------------------------- */
+      function readSession() {
+        const s = Storage.get("schemesetu_session");
+        if (s && ROLE_IDS.includes(s.role) && typeof s.email === "string") return s;
+        if (s) Storage.remove("schemesetu_session"); // old single-portal session
+        return null;
+      }
 
       const state = {
         theme: Storage.get("schemesetu_theme") === "dark" ? "dark" : "light",
         authMode: "login",
-        session: Storage.get("schemesetu_session"),
-        profile: initialProfile,
-        savedIds: initialSaved,
-        filters: {
-          search: "",
-          category: "All",
-          status: "All",
-          savedOnly: false
-        },
+        authRole: "entrepreneur",
+        session: readSession(),
+        profile: null,
+        savedIds: [],
+        filters: { search: "", type: "All", status: "All", savedOnly: false },
         activeModalSchemeId: null,
-        chatInitialized: false
+        chatRole: null,
+        renderedRole: null
       };
 
       /* ----------------------------------------------------------------------
          5. DOM REFERENCES
          ---------------------------------------------------------------------- */
+      const $ = (id) => document.getElementById(id);
       const el = {
-        toastContainer: document.getElementById("toastContainer"),
-        authView: document.getElementById("authView"),
-        dashboardView: document.getElementById("dashboardView"),
-        loginTabBtn: document.getElementById("loginTabBtn"),
-        signupTabBtn: document.getElementById("signupTabBtn"),
-        authHeading: document.getElementById("authHeading"),
-        authSubtext: document.getElementById("authSubtext"),
-        authError: document.getElementById("authError"),
-        authForm: document.getElementById("authForm"),
-        signupNameGroup: document.getElementById("signupNameGroup"),
-        authName: document.getElementById("authName"),
-        authEmail: document.getElementById("authEmail"),
-        authPassword: document.getElementById("authPassword"),
-        authSubmitBtn: document.getElementById("authSubmitBtn"),
-        demoLoginBtn: document.getElementById("demoLoginBtn"),
+        toastContainer: $("toastContainer"),
+        authView: $("authView"),
+        dashboardView: $("dashboardView"),
+        heroBadge: $("heroBadge"),
+        heroTitle: $("heroTitle"),
+        heroText: $("heroText"),
+        heroHighlights: $("heroHighlights"),
+        loginTabBtn: $("loginTabBtn"),
+        signupTabBtn: $("signupTabBtn"),
+        authPortalTag: $("authPortalTag"),
+        authHeading: $("authHeading"),
+        authSubtext: $("authSubtext"),
+        authError: $("authError"),
+        authForm: $("authForm"),
+        signupNameGroup: $("signupNameGroup"),
+        authName: $("authName"),
+        authEmail: $("authEmail"),
+        authPassword: $("authPassword"),
+        authSubmitBtn: $("authSubmitBtn"),
+        demoLoginBtn: $("demoLoginBtn"),
+        authDemoCreds: $("authDemoCreds"),
 
-        navAvatar: document.getElementById("navAvatar"),
-        navUserName: document.getElementById("navUserName"),
-        logoutBtn: document.getElementById("logoutBtn"),
-        mobileMenuBtn: document.getElementById("mobileMenuBtn"),
-        mobileNavDrawer: document.getElementById("mobileNavDrawer"),
+        navPortalTag: $("navPortalTag"),
+        navAvatar: $("navAvatar"),
+        navUserName: $("navUserName"),
+        logoutBtn: $("logoutBtn"),
+        mobileMenuBtn: $("mobileMenuBtn"),
+        mobileNavDrawer: $("mobileNavDrawer"),
 
-        welcomeTitle: document.getElementById("welcomeTitle"),
-        statTotal: document.getElementById("statTotal"),
-        statEligible: document.getElementById("statEligible"),
-        statSaved: document.getElementById("statSaved"),
+        welcomeEyebrow: $("welcomeEyebrow"),
+        welcomeTitle: $("welcomeTitle"),
+        welcomeSubtext: $("welcomeSubtext"),
+        statTotal: $("statTotal"),
+        statEligible: $("statEligible"),
+        statSaved: $("statSaved"),
 
-        categoryGrid: document.getElementById("categoryGrid"),
-        clearCategoryBtn: document.getElementById("clearCategoryBtn"),
+        categoriesHeading: $("categoriesHeading"),
+        categoriesSubtext: $("categoriesSubtext"),
+        categoryGrid: $("categoryGrid"),
+        clearCategoryBtn: $("clearCategoryBtn"),
 
-        eligibilityForm: document.getElementById("eligibilityForm"),
-        profName: document.getElementById("profName"),
-        profAge: document.getElementById("profAge"),
-        profGender: document.getElementById("profGender"),
-        profState: document.getElementById("profState"),
-        profIncome: document.getElementById("profIncome"),
-        profCategory: document.getElementById("profCategory"),
-        profOccupation: document.getElementById("profOccupation"),
-        resetProfileBtn: document.getElementById("resetProfileBtn"),
+        profileSubtext: $("profileSubtext"),
+        eligibilityForm: $("eligibilityForm"),
+        profName: $("profName"),
+        profAge: $("profAge"),
+        profGender: $("profGender"),
+        profState: $("profState"),
+        profIncome: $("profIncome"),
+        profCategory: $("profCategory"),
+        roleFieldGroup: $("roleFieldGroup"),
+        resetProfileBtn: $("resetProfileBtn"),
 
-        schemeSearch: document.getElementById("schemeSearch"),
-        categoryFilter: document.getElementById("categoryFilter"),
-        statusFilter: document.getElementById("statusFilter"),
-        savedOnlyBtn: document.getElementById("savedOnlyBtn"),
-        savedFilterCount: document.getElementById("savedFilterCount"),
-        resultsCountText: document.getElementById("resultsCountText"),
-        resetFiltersBtn: document.getElementById("resetFiltersBtn"),
-        schemesGrid: document.getElementById("schemesGrid"),
+        schemesSubtext: $("schemesSubtext"),
+        schemeSearch: $("schemeSearch"),
+        categoryFilter: $("categoryFilter"),
+        statusFilter: $("statusFilter"),
+        savedOnlyBtn: $("savedOnlyBtn"),
+        savedFilterCount: $("savedFilterCount"),
+        resultsCountText: $("resultsCountText"),
+        resetFiltersBtn: $("resetFiltersBtn"),
+        schemesGrid: $("schemesGrid"),
 
-        detailsModal: document.getElementById("detailsModal"),
-        closeModalBtn: document.getElementById("closeModalBtn"),
-        modalBadges: document.getElementById("modalBadges"),
-        modalTitle: document.getElementById("modalTitle"),
-        modalDesc: document.getElementById("modalDesc"),
-        modalAiReason: document.getElementById("modalAiReason"),
-        modalBenefits: document.getElementById("modalBenefits"),
-        modalCriteria: document.getElementById("modalCriteria"),
-        modalDocuments: document.getElementById("modalDocuments"),
-        modalSaveBtn: document.getElementById("modalSaveBtn"),
-        modalApplyLink: document.getElementById("modalApplyLink"),
+        detailsModal: $("detailsModal"),
+        closeModalBtn: $("closeModalBtn"),
+        modalBadges: $("modalBadges"),
+        modalTitle: $("modalTitle"),
+        modalDesc: $("modalDesc"),
+        modalAiReason: $("modalAiReason"),
+        modalBenefits: $("modalBenefits"),
+        modalCriteria: $("modalCriteria"),
+        modalDocuments: $("modalDocuments"),
+        modalSaveBtn: $("modalSaveBtn"),
+        modalApplyLink: $("modalApplyLink"),
 
-        chatFab: document.getElementById("chatFab"),
-        chatPanel: document.getElementById("chatPanel"),
-        chatCloseBtn: document.getElementById("chatCloseBtn"),
-        chatMessages: document.getElementById("chatMessages"),
-        chatSuggestions: document.getElementById("chatSuggestions"),
-        chatForm: document.getElementById("chatForm"),
-        chatInput: document.getElementById("chatInput")
+        chatFab: $("chatFab"),
+        chatPanel: $("chatPanel"),
+        chatCloseBtn: $("chatCloseBtn"),
+        chatSubtitle: $("chatSubtitle"),
+        chatMessages: $("chatMessages"),
+        chatSuggestions: $("chatSuggestions"),
+        chatForm: $("chatForm"),
+        chatInput: $("chatInput")
       };
 
       /* ----------------------------------------------------------------------
@@ -2221,75 +2717,132 @@
         }, 2600);
       }
 
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      // Prototype-only password hashing (FNV-1a, two rounds). Passwords are never stored in plain text.
+      function hashPassword(email, password) {
+        const input = "schemesetu|" + email + "|" + password;
+        let h1 = 0x811c9dc5;
+        let h2 = 0x01000193;
+        for (let i = 0; i < input.length; i++) {
+          const c = input.charCodeAt(i);
+          h1 = Math.imul(h1 ^ c, 16777619) >>> 0;
+          h2 = Math.imul(h2 ^ (c + i), 2246822519) >>> 0;
+        }
+        return h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0");
+      }
+
+      function currentRole() {
+        return state.session ? state.session.role : state.authRole;
+      }
+
+      function roleSchemes(role) {
+        return SCHEMES_DATA.filter((s) => s.role === (role || currentRole()));
+      }
+
+      function ageRangeText(r) {
+        return r.maxAge >= 99 ? r.minAge + "+ yrs" : r.minAge + "–" + r.maxAge + " yrs";
+      }
+
       /* ----------------------------------------------------------------------
          8. AI ELIGIBILITY MATCHING ENGINE
+            Portal fit 30 · Age 25 · Income 25 · Gender & Social Category 20
          ---------------------------------------------------------------------- */
+      function checkFit(scheme, profile) {
+        const fit = scheme.rules.fit;
+        const role = ROLES[scheme.role];
+        if (!fit) return { ok: true, open: true };
+        const value = profile.extra ? profile.extra[role.field.key] : undefined;
+        let ok;
+        if (role.field.type === "number") {
+          const n = Number(value) || 0;
+          ok = (fit.min == null || n >= fit.min) && (fit.max == null || n <= fit.max);
+        } else {
+          ok = Array.isArray(fit.values) && fit.values.includes(value);
+        }
+        return { ok, open: false, text: fit.text };
+      }
+
       function evaluateScheme(scheme, profile) {
         const r = scheme.rules;
         const age = Number(profile.age) || 0;
         const income = Number(profile.income) || 0;
         const gender = profile.gender || "Male";
-        const occupation = profile.occupation || "Entrepreneur";
         const category = profile.category || "General";
+        const role = ROLES[scheme.role];
 
         let score = 0;
+        let eligibleOk = true;
         const matchedReasons = [];
         const missedReasons = [];
 
-        // 1. Occupation Match (30 points)
-        const occOpen = r.occupation.includes("All");
-        if (occOpen) {
-          score += 28;
-          matchedReasons.push("open to all occupations");
-        } else if (r.occupation.includes(occupation)) {
+        // 1. Target group / portal-specific fit (30 points)
+        const profileRole = ROLE_IDS.find((r) => ROLES[r].occupation === profile.occupation);
+        const fit = profileRole && profileRole !== scheme.role
+          ? { ok: false, open: false, text: role.plural.toLowerCase() + " (" + role.portal + ")" }
+          : checkFit(scheme, profile);
+        if (fit.open) {
           score += 30;
-          matchedReasons.push("matches your " + occupation + " profile");
+          matchedReasons.push("open to all " + role.plural.toLowerCase());
+        } else if (fit.ok) {
+          score += 30;
+          matchedReasons.push("you fit its target group (" + fit.text + ")");
         } else {
-          missedReasons.push("designed for " + r.occupation.join(" / "));
+          eligibleOk = false;
+          missedReasons.push("it is meant for " + fit.text);
         }
 
-        // 2. Age Match (25 points)
+        // 2. Age (25 points)
         if (age >= r.minAge && age <= r.maxAge) {
           score += 25;
-          matchedReasons.push("age (" + age + ") fits " + r.minAge + "–" + (r.maxAge >= 120 ? "60+" : r.maxAge) + " yrs");
+          matchedReasons.push("age (" + age + ") fits " + ageRangeText(r));
         } else if (age >= r.minAge - 3 && age <= r.maxAge + 3) {
           score += 12;
-          missedReasons.push("age (" + age + ") is slightly outside " + r.minAge + "–" + r.maxAge + " yrs");
+          eligibleOk = false;
+          missedReasons.push("age (" + age + ") is slightly outside " + ageRangeText(r));
         } else {
-          missedReasons.push("requires age " + r.minAge + (r.maxAge >= 120 ? "+" : "–" + r.maxAge) + " yrs");
+          eligibleOk = false;
+          missedReasons.push("it requires age " + ageRangeText(r));
         }
 
-        // 3. Income Match (25 points)
-        if (income <= r.maxIncome) {
+        // 3. Income (25 points)
+        if (r.maxIncome == null) {
           score += 25;
-          matchedReasons.push("income is within " + formatRupees(r.maxIncome) + " limit");
+          matchedReasons.push("there is no income limit");
+        } else if (income <= r.maxIncome) {
+          score += 25;
+          matchedReasons.push("income is within the " + formatRupees(r.maxIncome) + " limit");
         } else if (income <= r.maxIncome * 1.25) {
           score += 10;
+          eligibleOk = false;
           missedReasons.push("income slightly exceeds " + formatRupees(r.maxIncome));
         } else {
-          missedReasons.push("income exceeds " + formatRupees(r.maxIncome) + " limit");
+          eligibleOk = false;
+          missedReasons.push("income exceeds the " + formatRupees(r.maxIncome) + " limit");
         }
 
-        // 4. Gender & Social Category Match (20 points)
-        let demoOk = true;
+        // 4. Gender & Social Category (20 points)
         if (r.gender === "FemaleOrSCST") {
           if (gender === "Female" || category === "SC" || category === "ST") {
             score += 20;
-            matchedReasons.push("meets SC/ST or women founder priority");
+            matchedReasons.push("meets the SC/ST or women entrepreneur priority");
           } else {
-            demoOk = false;
-            missedReasons.push("reserved for SC/ST or women founders");
+            eligibleOk = false;
+            missedReasons.push("it is reserved for SC/ST or women entrepreneurs");
           }
         } else {
           const genderOk = r.gender === "All" || r.gender === gender;
           const catOk = r.categories.includes(category);
           if (genderOk && catOk) {
             score += 20;
-            if (r.categories.length < 4) matchedReasons.push("supports " + category + " category");
+            if (r.gender !== "All") matchedReasons.push("it is for " + r.gender.toLowerCase() + " applicants like you");
+            else if (r.categories.length < 4) matchedReasons.push("it supports the " + category + " category");
           } else {
-            demoOk = false;
-            if (!genderOk) missedReasons.push("for " + r.gender + " applicants");
-            if (!catOk) missedReasons.push("for " + r.categories.join("/") + " categories");
+            eligibleOk = false;
+            if (!genderOk) missedReasons.push("it is only for " + r.gender.toLowerCase() + " applicants");
+            if (!catOk) missedReasons.push("it is for " + r.categories.join("/") + " categories");
           }
         }
 
@@ -2298,7 +2851,7 @@
         let status = "Not Eligible";
         let badgeClass = "match-low";
         let fillClass = "fill-low";
-        if (score >= 80 && demoOk) {
+        if (score >= 80 && eligibleOk) {
           status = "Highly Eligible";
           badgeClass = "match-high";
           fillClass = "fill-high";
@@ -2308,12 +2861,12 @@
           fillClass = "fill-partial";
         }
 
-        let explanation = "";
+        let explanation;
         if (status === "Highly Eligible") {
           explanation = "Strong fit: " + matchedReasons.slice(0, 3).join(", ") + ".";
         } else if (status === "Partially Eligible") {
-          explanation = "Partial fit: " + (missedReasons[0] ? "misses " + missedReasons[0] : "check scheme guidelines") +
-            (matchedReasons[0] ? ", though it " + matchedReasons[0] : "") + ".";
+          explanation = "Partial fit: " + (missedReasons[0] ? missedReasons[0] : "check scheme guidelines") +
+            (matchedReasons[0] ? ", though " + matchedReasons[0] : "") + ".";
         } else {
           explanation = "Low match: " + missedReasons.slice(0, 2).join(" and ") + ".";
         }
@@ -2329,21 +2882,117 @@
       }
 
       /* ----------------------------------------------------------------------
-         9. AUTHENTICATION FLOW (Login / Sign-up / Route Guard / Logout)
+         9. ACCOUNTS & PER-PORTAL USER DATA
+            schemesetu_accounts = { entrepreneur: { email: {name, pw} }, student: {...}, ... }
          ---------------------------------------------------------------------- */
+      function getAccounts() {
+        const a = Storage.get("schemesetu_accounts");
+        const accounts = a && typeof a === "object" ? a : {};
+        ROLE_IDS.forEach((r) => {
+          if (!accounts[r] || typeof accounts[r] !== "object") accounts[r] = {};
+        });
+        return accounts;
+      }
+
+      function saveAccounts(accounts) {
+        Storage.set("schemesetu_accounts", accounts);
+      }
+
+      function userKey(prefix) {
+        return prefix + "::" + state.session.role + "::" + state.session.email;
+      }
+
+      function defaultProfileFor(role, name) {
+        const p = clone(ROLES[role].demo.profile);
+        if (name) p.name = name;
+        p.occupation = ROLES[role].occupation;
+        return p;
+      }
+
+      function loadUserData() {
+        const role = state.session.role;
+        const stored = Storage.get(userKey("schemesetu_profile"));
+        if (stored && typeof stored === "object" && stored.extra && typeof stored.extra === "object") {
+          state.profile = stored;
+          state.profile.occupation = ROLES[role].occupation;
+        } else {
+          state.profile = defaultProfileFor(role, state.session.name);
+          Storage.set(userKey("schemesetu_profile"), state.profile);
+        }
+        const validIds = new Set(SCHEMES_DATA.map((s) => s.id));
+        const saved = Storage.get(userKey("schemesetu_saved"));
+        state.savedIds = (Array.isArray(saved) ? saved : []).filter((id) => validIds.has(id));
+      }
+
+      function saveProfile() {
+        Storage.set(userKey("schemesetu_profile"), state.profile);
+      }
+
+      function saveSaved() {
+        Storage.set(userKey("schemesetu_saved"), state.savedIds);
+      }
+
+      /* ----------------------------------------------------------------------
+         10. HASH ROUTING   #/entrepreneur  ·  #/farmer/dashboard  ...
+         ---------------------------------------------------------------------- */
+      function parseHash() {
+        const parts = window.location.hash.replace(/^#\/?/, "").split("/");
+        const role = ROLE_IDS.includes(parts[0]) ? parts[0] : null;
+        return { role, view: parts[1] || "" };
+      }
+
+      function setHash(hash) {
+        if (window.location.hash !== hash) {
+          history.replaceState(null, "", hash);
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         11. AUTHENTICATION FLOW (Portal picker / Login / Sign-up / Logout)
+         ---------------------------------------------------------------------- */
+      function setAuthRole(role) {
+        if (!ROLE_IDS.includes(role)) return;
+        state.authRole = role;
+        const R = ROLES[role];
+
+        document.querySelectorAll(".role-opt[data-role]").forEach((btn) => {
+          const on = btn.dataset.role === role;
+          btn.classList.toggle("active", on);
+          btn.setAttribute("aria-pressed", String(on));
+        });
+        document.querySelectorAll(".auth-pill[data-role]").forEach((btn) => {
+          btn.classList.toggle("primary-pill", btn.dataset.role === role);
+        });
+
+        el.heroBadge.textContent = R.portal;
+        el.heroTitle.textContent = R.heroTitle;
+        el.heroText.textContent = R.heroText;
+        el.heroHighlights.innerHTML = R.highlights
+          .map(([icon, text]) => `<li><span>${icon}</span> ${escapeHtml(text)}</li>`)
+          .join("");
+
+        el.authPortalTag.textContent = R.icon + " " + R.portal;
+        el.authName.placeholder = R.namePlaceholder;
+        el.authEmail.placeholder = R.emailPlaceholder;
+        el.demoLoginBtn.textContent = R.icon + " Continue with Demo " + R.label + " Account";
+        el.authDemoCreds.textContent = "Demo login: " + R.demo.email + " / " + DEMO_PASSWORD;
+        setAuthMode(state.authMode);
+        document.title = "SchemeSetu — " + R.portal;
+      }
+
       function setAuthMode(mode) {
         state.authMode = mode;
+        const R = ROLES[state.authRole];
         const isSignup = mode === "signup";
         el.loginTabBtn.classList.toggle("active", !isSignup);
         el.signupTabBtn.classList.toggle("active", isSignup);
         el.loginTabBtn.setAttribute("aria-selected", String(!isSignup));
         el.signupTabBtn.setAttribute("aria-selected", String(isSignup));
         el.signupNameGroup.classList.toggle("hidden", !isSignup);
-        el.authHeading.textContent = isSignup ? "Create your founder account" : "Welcome back";
-        el.authSubtext.textContent = isSignup
-          ? "Sign up to save schemes and get personalized entrepreneur & citizen matches."
-          : "Sign in to access your SchemeSetu dashboard and saved schemes.";
-        el.authSubmitBtn.textContent = isSignup ? "Create Account & Continue" : "Log In to Dashboard";
+        el.authPassword.setAttribute("autocomplete", isSignup ? "new-password" : "current-password");
+        el.authHeading.textContent = isSignup ? R.signupHeading : "Welcome back";
+        el.authSubtext.textContent = isSignup ? R.signupSub : R.loginSub;
+        el.authSubmitBtn.textContent = isSignup ? "Create Account & Continue" : "Log In to " + R.label + " Dashboard";
         el.authError.classList.add("hidden");
       }
 
@@ -2352,52 +3001,140 @@
         el.authError.classList.remove("hidden");
       }
 
-      function completeLogin(email, name) {
-        const displayName = (name && name.trim()) || email.split("@")[0].replace(/[._-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-        state.session = {
-          name: displayName,
-          email: email.trim(),
-          loggedInAt: new Date().toISOString()
-        };
+      function completeLogin(role, email, name, isNew) {
+        state.session = { role, email, name, loggedInAt: new Date().toISOString() };
         Storage.set("schemesetu_session", state.session);
+        loadUserData();
+        if (isNew) {
+          state.profile.name = name;
+          saveProfile();
+        }
+        state.filters = { search: "", type: "All", status: "All", savedOnly: false };
+        el.schemeSearch.value = "";
+        el.statusFilter.value = "All";
+        el.authForm.reset();
+        el.authError.classList.add("hidden");
+        setHash("#/" + role + "/dashboard");
+        renderRoute();
+        window.scrollTo(0, 0);
+        showToast("Welcome to the " + ROLES[role].portal + ", " + state.profile.name + "!");
+      }
 
-        if (!Storage.get("schemesetu_profile") || state.profile.name === DEFAULT_PROFILE.name) {
-          state.profile.name = displayName;
-          Storage.set("schemesetu_profile", state.profile);
+      function handleAuthSubmit(e) {
+        e.preventDefault();
+        const role = state.authRole;
+        const R = ROLES[role];
+        const email = el.authEmail.value.trim().toLowerCase();
+        const password = el.authPassword.value;
+        const name = el.authName.value.trim();
+
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showAuthError("Please enter a valid email address.");
+          return;
+        }
+        if (!password || password.length < 6) {
+          showAuthError("Password must be at least 6 characters long.");
+          return;
         }
 
-        renderRoute();
-        showToast("Welcome to SchemeSetu, " + displayName + "!");
+        const accounts = getAccounts();
+
+        if (state.authMode === "signup") {
+          if (!name) {
+            showAuthError("Please enter your full name to sign up.");
+            return;
+          }
+          if (accounts[role][email]) {
+            showAuthError("An account with this email already exists on the " + R.portal + ". Please log in instead.");
+            return;
+          }
+          accounts[role][email] = { name, pw: hashPassword(email, password), createdAt: new Date().toISOString() };
+          saveAccounts(accounts);
+          completeLogin(role, email, name, true);
+          return;
+        }
+
+        // Log in
+        const account = accounts[role][email];
+        if (!account) {
+          const other = ROLE_IDS.find((r) => r !== role && accounts[r][email]);
+          if (other) {
+            showAuthError("This email is registered on the " + ROLES[other].portal + ", not the " + R.portal +
+              ". Choose \"" + ROLES[other].label + "\" above, or sign up here for a separate " + R.label + " account.");
+          } else {
+            showAuthError("No " + R.portal + " account found for this email. Please sign up first, or use the demo account.");
+          }
+          return;
+        }
+        if (account.pw !== hashPassword(email, password)) {
+          showAuthError("Incorrect password for this " + R.label + " account. Please try again.");
+          return;
+        }
+        completeLogin(role, email, account.name, false);
+      }
+
+      function handleDemoLogin() {
+        const role = state.authRole;
+        const R = ROLES[role];
+        const accounts = getAccounts();
+        const email = R.demo.email;
+        let isNew = false;
+        if (!accounts[role][email]) {
+          accounts[role][email] = { name: R.demo.profile.name, pw: hashPassword(email, DEMO_PASSWORD), createdAt: new Date().toISOString() };
+          saveAccounts(accounts);
+          isNew = true;
+        }
+        completeLogin(role, email, accounts[role][email].name, isNew);
       }
 
       function handleLogout() {
+        const role = state.session ? state.session.role : state.authRole;
         Storage.remove("schemesetu_session");
         state.session = null;
+        state.profile = null;
+        state.savedIds = [];
+        state.renderedRole = null;
+        state.chatRole = null;
         el.authForm.reset();
         el.authError.classList.add("hidden");
         el.chatPanel.classList.add("hidden");
         el.detailsModal.classList.add("hidden");
+        el.mobileNavDrawer.classList.remove("open");
+        state.authMode = "login";
+        setHash("#/" + role);
         renderRoute();
-        showToast("You have been logged out.");
+        window.scrollTo(0, 0);
+        showToast("You have been logged out of the " + ROLES[role].portal + ".");
       }
 
       function renderRoute() {
-        if (!state.session) {
-          el.dashboardView.classList.add("hidden");
-          el.authView.classList.remove("hidden");
-          if (window.location.hash === "#dashboard") {
-            history.replaceState(null, "", "#login");
-          }
+        const route = parseHash();
+
+        // Logged-in user on their own portal (or no portal in URL) → dashboard
+        if (state.session && (!route.role || route.role === state.session.role)) {
+          if (!state.profile) loadUserData();
+          setHash("#/" + state.session.role + "/dashboard");
+          el.authView.classList.add("hidden");
+          el.dashboardView.classList.remove("hidden");
+          document.title = "SchemeSetu — " + ROLES[state.session.role].portal + " Dashboard";
+          syncDashboardUI();
           return;
         }
 
-        el.authView.classList.add("hidden");
-        el.dashboardView.classList.remove("hidden");
-        syncDashboardUI();
+        // Otherwise → login screen of the requested portal
+        el.dashboardView.classList.add("hidden");
+        el.authView.classList.remove("hidden");
+        const role = route.role || state.authRole;
+        setAuthRole(role);
+        setHash("#/" + role);
+        if (state.session && route.role && route.role !== state.session.role) {
+          showAuthError("You are currently signed in to the " + ROLES[state.session.role].portal +
+            ". Log in here to switch to the " + ROLES[role].portal + ".");
+        }
       }
 
       /* ----------------------------------------------------------------------
-         10. DASHBOARD RENDERING
+         12. DASHBOARD RENDERING (per portal)
          ---------------------------------------------------------------------- */
       function populateStatesDropdown() {
         el.profState.innerHTML = INDIAN_STATES.map(
@@ -2405,40 +3142,98 @@
         ).join("");
       }
 
+      function buildRoleChrome() {
+        const role = state.session.role;
+        if (state.renderedRole === role) return;
+        state.renderedRole = role;
+        const R = ROLES[role];
+
+        el.navPortalTag.textContent = R.icon + " " + R.portal;
+        el.welcomeEyebrow.textContent = R.eyebrow;
+        el.welcomeSubtext.textContent = R.welcomeText;
+        el.categoriesHeading.textContent = "Explore " + R.label + " Schemes by Type";
+        el.categoriesSubtext.textContent = "Pick a scheme type to filter the " + R.label.toLowerCase() + " schemes recommended for you.";
+        el.profileSubtext.textContent = R.profileText;
+        el.schemesSubtext.textContent = "All " + SCHEMES_DATA.length + " schemes (every portal), ranked from highest to lowest match for your " + R.label.toLowerCase() + " profile.";
+        el.schemeSearch.placeholder = R.searchPlaceholder;
+
+        // Type filter dropdown
+        el.categoryFilter.innerHTML = `<option value="All">All ${SCHEMES_DATA.length} Schemes</option>` +
+          `<option value="portal:${role}">${escapeHtml(R.icon + " My Portal (" + R.plural + ")")}</option>` +
+          R.types.map((t) => `<option value="${escapeHtml(t.id)}">&nbsp;&nbsp;${escapeHtml(t.id)}</option>`).join("") +
+          ROLE_IDS.filter((r) => r !== role).map((r) => `<option value="portal:${r}">${escapeHtml(ROLES[r].icon + " " + ROLES[r].plural)}</option>`).join("");
+
+        // Portal-specific profile field
+        const f = R.field;
+        if (f.type === "number") {
+          el.roleFieldGroup.innerHTML =
+            `<label for="profRoleField">${escapeHtml(f.label)}</label>` +
+            `<input type="number" id="profRoleField" class="form-control" min="${f.min}" step="${f.step}" placeholder="${escapeHtml(f.placeholder)}" required>`;
+        } else {
+          el.roleFieldGroup.innerHTML =
+            `<label for="profRoleField">${escapeHtml(f.label)}</label>` +
+            `<select id="profRoleField" class="form-control" required>` +
+            f.options.map(([v, label]) => `<option value="${escapeHtml(v)}">${escapeHtml(label)}</option>`).join("") +
+            `</select>`;
+        }
+
+        // AI assistant chips & copy
+        el.chatSubtitle.textContent = R.chatSub;
+        el.chatInput.placeholder = R.chatPlaceholder;
+        el.chatSuggestions.innerHTML = R.chips
+          .map(([label, q]) => `<button type="button" class="chat-chip" data-q="${escapeHtml(q)}">${escapeHtml(label)}</button>`)
+          .join("");
+      }
+
       function populateProfileForm() {
-        el.profName.value = state.profile.name || "";
-        el.profAge.value = state.profile.age ?? "";
-        el.profGender.value = state.profile.gender || "Male";
-        el.profState.value = state.profile.state || "Madhya Pradesh";
-        el.profIncome.value = state.profile.income ?? "";
-        el.profCategory.value = state.profile.category || "General";
-        el.profOccupation.value = state.profile.occupation || "Entrepreneur";
+        const p = state.profile;
+        const R = ROLES[state.session.role];
+        el.profName.value = p.name || "";
+        el.profAge.value = p.age ?? "";
+        el.profGender.value = p.gender || "Male";
+        el.profState.value = p.state || "Madhya Pradesh";
+        el.profIncome.value = p.income ?? "";
+        el.profCategory.value = p.category || "General";
+        const fieldEl = $("profRoleField");
+        if (fieldEl) {
+          const v = p.extra ? p.extra[R.field.key] : undefined;
+          fieldEl.value = v ?? (R.field.type === "number" ? "" : R.field.options[0][0]);
+        }
       }
 
       function renderCategories() {
-        el.categoryGrid.innerHTML = CATEGORY_META.map((cat) => {
-          const count = SCHEMES_DATA.filter((s) => s.category === cat.id).length;
-          const isActive = state.filters.category === cat.id;
+        const R = ROLES[state.session.role];
+        const schemes = roleSchemes();
+        const cards = [
+          { id: "All", icon: R.icon, title: "All " + SCHEMES_DATA.length + " Schemes", tagline: schemes.length + " for " + R.plural.toLowerCase() + " + other portals", count: SCHEMES_DATA.length, featured: true }
+        ].concat(R.types.map((t) => ({
+          id: t.id, icon: t.icon, title: t.id, tagline: t.tagline,
+          count: schemes.filter((s) => s.type === t.id).length
+        })));
+
+        el.categoryGrid.innerHTML = cards.map((c) => {
+          const isActive = state.filters.type === c.id;
           return `
-            <button type="button" class="category-card ${isActive ? "active" : ""}" data-cat="${escapeHtml(cat.id)}">
+            <button type="button" class="category-card ${isActive ? "active" : ""}" data-cat="${escapeHtml(c.id)}">
               <div class="cat-top-row">
-                <span class="cat-icon" aria-hidden="true">${cat.icon}</span>
-                ${cat.featured ? '<span class="featured-tag">Primary Focus</span>' : ""}
+                <span class="cat-icon" aria-hidden="true">${c.icon}</span>
+                ${c.featured ? '<span class="featured-tag">Your Portal</span>' : ""}
               </div>
-              <span class="cat-title">${escapeHtml(cat.id)}</span>
-              <span class="cat-meta">${count} schemes · ${escapeHtml(cat.tagline)}</span>
+              <span class="cat-title">${escapeHtml(c.title)}</span>
+              <span class="cat-meta">${c.count} scheme${c.count === 1 ? "" : "s"} · ${escapeHtml(c.tagline)}</span>
             </button>
           `;
         }).join("");
 
-        el.clearCategoryBtn.classList.toggle("hidden", state.filters.category === "All");
+        el.clearCategoryBtn.classList.toggle("hidden", state.filters.type === "All");
       }
 
       function renderSchemes() {
         const evaluated = getEvaluatedSchemes();
+        const total = evaluated.length;
 
         const highlyCount = evaluated.filter((s) => s.match.status === "Highly Eligible").length;
-        el.statTotal.textContent = String(SCHEMES_DATA.length);
+        el.statTotal.textContent = String(total);
         el.statEligible.textContent = String(highlyCount);
         el.statSaved.textContent = String(state.savedIds.length);
         el.savedFilterCount.textContent = String(state.savedIds.length);
@@ -2446,27 +3241,34 @@
 
         const q = state.filters.search.trim().toLowerCase();
         const filtered = evaluated.filter((s) => {
-          if (state.filters.category !== "All" && s.category !== state.filters.category) return false;
+          const tf = state.filters.type;
+          if (tf.indexOf("portal:") === 0) {
+            if (s.role !== tf.slice(7)) return false;
+          } else if (tf !== "All" && !(s.role === currentRole() && s.type === tf)) {
+            return false;
+          }
           if (state.filters.status !== "All" && s.match.status !== state.filters.status) return false;
           if (state.filters.savedOnly && !state.savedIds.includes(s.id)) return false;
           if (q) {
-            const haystack = [s.name, s.category, s.description, s.benefits, s.documents.join(" ")].join(" ").toLowerCase();
+            const haystack = [s.name, s.type, s.category, s.description, s.benefits, s.documents.join(" ")].join(" ").toLowerCase();
             if (!haystack.includes(q)) return false;
           }
           return true;
         });
 
-        const hasActiveFilters = q !== "" || state.filters.category !== "All" || state.filters.status !== "All" || state.filters.savedOnly;
+        const hasActiveFilters = q !== "" || state.filters.type !== "All" || state.filters.status !== "All" || state.filters.savedOnly;
         el.resetFiltersBtn.classList.toggle("hidden", !hasActiveFilters);
-        el.resultsCountText.textContent = `Showing ${filtered.length} of ${SCHEMES_DATA.length} schemes` +
-          (state.filters.category !== "All" ? ` in ${state.filters.category}` : "") +
+        const tf = state.filters.type;
+        const tfLabel = tf.indexOf("portal:") === 0 ? ROLES[tf.slice(7)].plural : tf;
+        el.resultsCountText.textContent = `Showing ${filtered.length} of ${total} schemes` +
+          (tf !== "All" ? ` in ${tfLabel}` : "") +
           (state.filters.savedOnly ? " (Saved only)" : "");
 
         if (filtered.length === 0) {
           el.schemesGrid.innerHTML = `
             <div class="empty-state">
               <h3>No matching schemes found</h3>
-              <p>Try clearing your search, switching categories, or updating your eligibility profile above.</p>
+              <p>Try clearing your search, switching scheme type, or updating your eligibility profile above.</p>
             </div>
           `;
           return;
@@ -2475,10 +3277,10 @@
         el.schemesGrid.innerHTML = filtered.map((s) => {
           const isSaved = state.savedIds.includes(s.id);
           return `
-            <article class="scheme-card">
+            <article class="scheme-card" data-scheme-id="${escapeHtml(s.id)}">
               <div class="scheme-top">
                 <div class="badge-row">
-                  <span class="cat-badge">${escapeHtml(s.category)}</span>
+                  <span class="cat-badge">${escapeHtml(s.role === currentRole() ? s.type : ROLES[s.role].icon + " " + s.category)}</span>
                   <span class="match-badge ${s.match.badgeClass}">${escapeHtml(s.match.status)}</span>
                 </div>
                 <button
@@ -2521,37 +3323,39 @@
       }
 
       function syncDashboardUI() {
-        const displayName = state.profile.name || (state.session && state.session.name) || "Founder";
+        buildRoleChrome();
+        const displayName = state.profile.name || state.session.name || ROLES[state.session.role].label;
         el.navUserName.textContent = displayName;
         el.navAvatar.textContent = displayName.charAt(0).toUpperCase();
         el.welcomeTitle.textContent = "Welcome back, " + displayName + "!";
 
         populateProfileForm();
-        el.categoryFilter.value = state.filters.category;
+        el.categoryFilter.value = state.filters.type;
         el.statusFilter.value = state.filters.status;
         renderCategories();
         renderSchemes();
 
-        if (!state.chatInitialized) {
+        if (state.chatRole !== state.session.role) {
           initChatWelcome();
-          state.chatInitialized = true;
+          state.chatRole = state.session.role;
         }
       }
 
       /* ----------------------------------------------------------------------
-         11. BOOKMARK & DETAILS MODAL
+         13. BOOKMARK & DETAILS MODAL
          ---------------------------------------------------------------------- */
       function toggleSaveScheme(schemeId) {
-        const idx = state.savedIds.indexOf(schemeId);
         const scheme = SCHEMES_DATA.find((s) => s.id === schemeId);
+        if (!scheme) return;
+        const idx = state.savedIds.indexOf(schemeId);
         if (idx >= 0) {
           state.savedIds.splice(idx, 1);
-          showToast("Removed " + (scheme ? scheme.name : "scheme") + " from saved.");
+          showToast("Removed " + scheme.name + " from saved.");
         } else {
           state.savedIds.push(schemeId);
-          showToast("Saved " + (scheme ? scheme.name : "scheme") + " to bookmarks.");
+          showToast("Saved " + scheme.name + " to bookmarks.");
         }
-        Storage.set("schemesetu_saved", state.savedIds);
+        saveSaved();
         renderSchemes();
         if (state.activeModalSchemeId === schemeId) {
           updateModalSaveButton(schemeId);
@@ -2573,7 +3377,7 @@
         state.activeModalSchemeId = schemeId;
 
         el.modalBadges.innerHTML = `
-          <span class="cat-badge">${escapeHtml(scheme.category)}</span>
+          <span class="cat-badge">${escapeHtml(scheme.category + " · " + scheme.type)}</span>
           <span class="match-badge ${match.badgeClass}">${escapeHtml(match.status)} · ${match.score}%</span>
         `;
         el.modalTitle.textContent = scheme.name;
@@ -2582,12 +3386,12 @@
         el.modalBenefits.textContent = scheme.benefits;
 
         const r = scheme.rules;
-        const genderText = r.gender === "FemaleOrSCST" ? "SC/ST or Women Founders" : r.gender;
+        const priority = r.gender === "FemaleOrSCST" ? "SC/ST or Women Entrepreneurs" : (r.gender === "All" ? "All genders" : r.gender + " applicants only");
         const criteriaItems = [
-          `Age: ${r.minAge} – ${r.maxAge >= 120 ? "60+" : r.maxAge} years`,
-          `Max Income: ${formatRupees(r.maxIncome)} / yr`,
-          `Priority: ${genderText}`,
-          `Occupation: ${r.occupation.join(", ")}`,
+          `Age: ${ageRangeText(r)}`,
+          `Max Income: ${r.maxIncome == null ? "No income limit" : formatRupees(r.maxIncome) + " / yr"}`,
+          `Gender: ${priority}`,
+          `Who: ${r.fit ? r.fit.text : "All " + ROLES[scheme.role].plural.toLowerCase()}`,
           `Category: ${r.categories.length === 4 ? "All Categories" : r.categories.join(", ")}`
         ];
         el.modalCriteria.innerHTML = criteriaItems
@@ -2609,7 +3413,7 @@
       }
 
       /* ----------------------------------------------------------------------
-         12. KEYWORD-BASED AI ASSISTANT CHATBOT
+         14. KEYWORD-BASED AI ASSISTANT (portal-aware)
          ---------------------------------------------------------------------- */
       function appendChatMessage(sender, text) {
         const div = document.createElement("div");
@@ -2620,94 +3424,125 @@
       }
 
       function initChatWelcome() {
+        const R = ROLES[state.session.role];
         el.chatMessages.innerHTML = "";
-        const name = state.profile.name || "Founder";
+        const name = state.profile.name || R.label;
+        const names = roleSchemes().map((s) => s.name.replace(/\s*\(.*?\)\s*/g, " ").trim()).slice(0, 5).join(", ");
         appendChatMessage(
           "bot",
-          `Hi ${name}! I'm SchemeSetu. Ask me about startup grants, MSME loans (PM Mudra, PMEGP, Startup India Seed Fund, CGSS, Stand-Up India), your top eligible matches, required documents, or how to apply.`
+          `Hi ${name}! I'm your SchemeSetu assistant for the ${R.portal}. Ask me about ${names} and more — your top matches, required documents, or how to apply.`
         );
+      }
+
+      function findSchemeInQuery(q) {
+        let best = null;
+        let bestLen = 0;
+        Object.keys(SCHEME_ALIASES).forEach((id) => {
+          SCHEME_ALIASES[id].forEach((alias) => {
+            const re = new RegExp("(^|[^a-z])" + alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z]|$)");
+            if (re.test(q) && alias.length > bestLen) {
+              best = id;
+              bestLen = alias.length;
+            }
+          });
+        });
+        return best ? SCHEMES_DATA.find((s) => s.id === best) : null;
+      }
+
+      function hasWord(q, words) {
+        return words.some((w) => new RegExp("(^|[^a-z])" + w + "(s|es)?([^a-z]|$)").test(q));
       }
 
       function generateBotReply(rawQuery) {
         const q = rawQuery.toLowerCase().trim();
+        const role = state.session.role;
+        const R = ROLES[role];
         const evaluated = getEvaluatedSchemes();
 
-        // 1. Direct scheme match
-        const directMatch = evaluated.find((s) => {
-          const tokens = s.name.toLowerCase().split(/[\s()-]+/).filter((t) => t.length > 3);
-          return q.includes(s.id.replace("-", " ")) ||
-            q.includes(s.name.toLowerCase()) ||
-            (q.includes("mudra") && s.id === "pmmy") ||
-            (q.includes("pmegp") && s.id === "pmegp") ||
-            ((q.includes("cgss") || q.includes("credit guarantee")) && s.id === "cgss") ||
-            ((q.includes("stand-up") || q.includes("stand up")) && s.id === "standup-india") ||
-            (q.includes("seed fund") && s.id === "sisfs") ||
-            (q.includes("kisan") && s.id === "pm-kisan") ||
-            (q.includes("fasal") && s.id === "pmfby") ||
-            (q.includes("credit card") && s.id === "kcc") ||
-            (q.includes("vidyalaxmi") && s.id === "pm-vidyalaxmi") ||
-            (q.includes("post matric") && s.id === "post-matric") ||
-            (q.includes("old age") && s.id === "ignoaps") ||
-            (q.includes("scss") && s.id === "scss") ||
-            tokens.some((t) => t.length >= 7 && q.includes(t));
-        });
-
-        if (directMatch) {
-          return `${directMatch.name} (${directMatch.match.score}% match — ${directMatch.match.status})\n` +
-            `• Benefit: ${directMatch.benefits}\n` +
-            `• Documents: ${directMatch.documents.join(", ")}\n` +
-            `• AI Note: ${directMatch.match.explanation}\n` +
+        // 1. A specific scheme was mentioned
+        const mentioned = findSchemeInQuery(q);
+        if (mentioned) {
+          const s = evaluated.find((x) => x.id === mentioned.id);
+          if (mentioned.role !== role) {
+            return `${s.name} is mainly for ${ROLES[s.role].plural} (${s.match.score}% match for you — ${s.match.status})\n` +
+              `• Benefit: ${s.benefits}\n• AI Note: ${s.match.explanation}\n` +
+              `It is listed in your dashboard too — use the ${ROLES[s.role].plural} filter to find it.`;
+          }
+          return `${s.name} (${s.match.score}% match — ${s.match.status})\n` +
+            `• Benefit: ${s.benefits}\n` +
+            `• Documents: ${s.documents.join(", ")}\n` +
+            `• AI Note: ${s.match.explanation}\n` +
             `Click "View Details" on its card to open the official portal link.`;
         }
 
         // 2. Top matches / eligibility
-        if (q.includes("top") || q.includes("my match") || q.includes("eligible") || q.includes("qualify") || q.includes("recommend")) {
+        if (hasWord(q, ["top", "best", "match", "eligible", "qualify", "recommend"])) {
           const top3 = evaluated.slice(0, 3);
           const list = top3.map((s, i) => `${i + 1}. ${s.name} — ${s.match.score}% (${s.match.status})`).join("\n");
-          return `Based on your profile (${state.profile.occupation}, age ${state.profile.age}, income ${formatRupees(state.profile.income)}, ${state.profile.category}), your top matches are:\n${list}\n\nUpdate your profile anytime to recalculate scores.`;
+          const extra = R.field.type === "number"
+            ? `${state.profile.extra[R.field.key] || 0} ha land`
+            : (R.field.options.find(([v]) => v === state.profile.extra[R.field.key]) || ["", ""])[1];
+          return `Based on your profile (age ${state.profile.age}, income ${formatRupees(state.profile.income)}, ${state.profile.category}, ${extra}), your top ${R.label.toLowerCase()} matches are:\n${list}\n\nUpdate your profile anytime to recalculate scores.`;
         }
 
-        // 3. Category queries
-        const catChecks = [
-          { keys: ["entrepreneur", "business", "startup", "msme", "founder", "grant", "subsidy", "loan"], cat: "Entrepreneurs" },
-          { keys: ["student", "scholarship", "college", "education"], cat: "Students" },
-          { keys: ["farmer", "agri", "crop", "kisan", "farming"], cat: "Farmers" },
-          { keys: ["senior", "pension", "elderly", "retired", "old"], cat: "Senior Citizens" }
-        ];
-        for (const item of catChecks) {
-          if (item.keys.some((k) => q.includes(k))) {
-            const groupSchemes = evaluated.filter((s) => s.category === item.cat);
-            const lines = groupSchemes.map((s) => `• ${s.name} (${s.match.score}% match)`).join("\n");
-            return `Here are the ${item.cat} schemes on SchemeSetu:\n${lines}\n\nClick the ${item.cat} category card on the dashboard to filter them.`;
-          }
-        }
-
-        // 4. Documents query
-        if (q.includes("document") || q.includes("doc") || q.includes("paper") || q.includes("aadhaar") || q.includes("certificate")) {
-          return `Core documents for Entrepreneurs & Startup schemes:\n• Founder Aadhaar Card & PAN Card\n• Detailed Project Report (DPR) or Startup Pitch Deck\n• DPIIT Recognition / Udyam Registration Certificate (for startup & MSME schemes)\n• Business Address Proof & Bank Account Statement\n\nOpen "View Details" on any scheme card for its exact checklist.`;
-        }
-
-        // 5. How to apply query
-        if (q.includes("apply") || q.includes("process") || q.includes("register") || q.includes("portal") || q.includes("how")) {
-          return `How to apply in 4 simple steps:\n1. Fill out your Eligibility Profile on this dashboard to rank your best-fit schemes.\n2. Click "View Details" on a scheme to review its rules and document checklist.\n3. Prepare scanned copies of Aadhaar, PAN, Project Report / DPIIT certificate, and bank details.\n4. Click "Apply on Official Portal" to register directly on the government website or visit a participating bank.`;
-        }
-
-        // 6. Saved / bookmarks query
-        if (q.includes("save") || q.includes("bookmark")) {
+        // 3. Saved / bookmarks
+        if (hasWord(q, ["save", "saved", "bookmark"])) {
           if (state.savedIds.length === 0) {
             return `You haven't saved any schemes yet. Click the bookmark icon on any scheme card to save it for later!`;
           }
           const savedNames = SCHEMES_DATA.filter((s) => state.savedIds.includes(s.id)).map((s) => "• " + s.name).join("\n");
-          return `You have ${state.savedIds.length} saved scheme(s):\n${savedNames}\n\nUse the "Saved" button in the filter bar to view only your bookmarked schemes.`;
+          return `You have ${state.savedIds.length} saved scheme(s) on your ${R.portal}:\n${savedNames}\n\nUse the "Saved" button in the filter bar to view only your bookmarked schemes.`;
         }
 
-        // 7. Greeting
+        // 4. Documents
+        if (hasWord(q, ["document", "doc", "paper", "aadhaar", "certificate", "proof"])) {
+          return `Core documents for ${R.plural.toLowerCase()} schemes:\n` + R.docs.map((d) => "• " + d).join("\n") +
+            `\n\nOpen "View Details" on any scheme card for its exact checklist.`;
+        }
+
+        // 5. How to apply
+        if (hasWord(q, ["apply", "process", "register", "registration", "portal", "how"])) {
+          return `How to apply in 4 simple steps:\n1. Fill in your Eligibility Profile on this dashboard to rank your best-fit ${R.label.toLowerCase()} schemes.\n2. Click "View Details" on a scheme to review its rules and document checklist.\n3. Keep scanned copies ready: ${R.docs.slice(0, 3).join(", ")}.\n4. Click "Apply on Official Portal" to register on the government website (or visit your bank / CSC centre).`;
+        }
+
+        const groupReply = (r) => {
+          const lines = evaluated.filter((s) => s.role === r).map((s) => `• ${s.name} (${s.match.score}% match)`).join("\n");
+          return `${ROLES[r].icon} ${ROLES[r].plural} schemes (match % for your profile):\n${lines}`;
+        };
+        const allSchemesReply = () => {
+          const lines = evaluated.slice(0, 8).map((s) => `• ${s.name} (${s.match.score}% match)`).join("\n");
+          return `Your dashboard lists all ${evaluated.length} schemes. Your best matches:\n${lines}\n\nUse the filter to view any group (Entrepreneurs, Students, Farmers, Senior Citizens).`;
+        };
+
+        // 6. A group of schemes ("show farmer schemes", "student scholarships"...)
+        if (hasWord(q, R.generalKeys.filter((k) => k !== "all schemes"))) {
+          return groupReply(role);
+        }
+        const otherGroup = ROLE_IDS.find((r) => r !== role && hasWord(q, ROLES[r].generalKeys.filter((k) => k !== "all schemes")));
+        if (otherGroup) {
+          return groupReply(otherGroup);
+        }
+
+        // 7. Scheme type (e.g. loans, scholarships, pension)
+        for (const t of R.types) {
+          if (hasWord(q, t.keys)) {
+            const lines = evaluated.filter((s) => s.role === role && s.type === t.id).map((s) => `• ${s.name} (${s.match.score}% match)`).join("\n");
+            return `${t.icon} ${t.id} on your ${R.portal}:\n${lines}\n\nClick the "${t.id}" card on the dashboard to filter them.`;
+          }
+        }
+
+        if (hasWord(q, ["scheme", "show", "list", "all"])) {
+          return allSchemesReply();
+        }
+
+        // 8. Greeting
         if (/^(hi|hello|hey|namaste|good morning|good evening)\b/.test(q)) {
-          return `Hello! Ready to find the right funding or scheme? Ask me about entrepreneur loans (Mudra, PMEGP, CGSS, Seed Fund), your top matches, documents, or how to apply.`;
+          return `Hello! Ask me about your top matches, a scheme by name, required documents, or how to apply.`;
         }
 
-        // 8. Friendly Fallback
-        return `I didn't quite catch that, but I can help with:\n• "What are my top eligible schemes?"\n• "Show entrepreneur and startup funding schemes"\n• "Tell me about PMEGP" or "Tell me about PM Mudra"\n• "What documents do entrepreneurs need?"\n• "How do I apply?"`;
+        // 9. Friendly fallback
+        const example = roleSchemes()[0];
+        return `I didn't quite catch that, but I can help with:\n• "What are my top eligible schemes?"\n• "Tell me about ${example.name.split(" (")[0]}"\n• "What documents do I need?"\n• "How do I apply?"`;
       }
 
       function toggleChatPanel(forceOpen) {
@@ -2718,8 +3553,13 @@
         }
       }
 
+      function askBot(question) {
+        appendChatMessage("user", question);
+        setTimeout(() => appendChatMessage("bot", generateBotReply(question)), 180);
+      }
+
       /* ----------------------------------------------------------------------
-         13. EVENT LISTENERS
+         15. EVENT LISTENERS
          ---------------------------------------------------------------------- */
       // Theme switcher buttons (both auth screen & dashboard navbar)
       document.querySelectorAll("[data-theme-set]").forEach((btn) => {
@@ -2730,37 +3570,22 @@
         });
       });
 
+      // Portal picker (panel buttons + hero pills)
+      document.querySelectorAll("#authView [data-role]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.authRole = btn.dataset.role;
+          setHash("#/" + btn.dataset.role);
+          renderRoute();
+        });
+      });
+
       // Auth tab switching
       el.loginTabBtn.addEventListener("click", () => setAuthMode("login"));
       el.signupTabBtn.addEventListener("click", () => setAuthMode("signup"));
 
-      // Auth form submit
-      el.authForm.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const email = el.authEmail.value.trim();
-        const password = el.authPassword.value;
-        const name = el.authName.value.trim();
-
-        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-          showAuthError("Please enter a valid email address.");
-          return;
-        }
-        if (!password || password.length < 6) {
-          showAuthError("Password must be at least 6 characters long.");
-          return;
-        }
-        if (state.authMode === "signup" && !name) {
-          showAuthError("Please enter your full name to sign up.");
-          return;
-        }
-
-        completeLogin(email, name);
-      });
-
-      // Quick Demo Founder Login
-      el.demoLoginBtn.addEventListener("click", () => {
-        completeLogin("rohan.verma@founder.in", "Rohan Verma");
-      });
+      // Auth form submit & demo
+      el.authForm.addEventListener("submit", handleAuthSubmit);
+      el.demoLoginBtn.addEventListener("click", handleDemoLogin);
 
       // Logout
       el.logoutBtn.addEventListener("click", handleLogout);
@@ -2787,25 +3612,31 @@
         btn.addEventListener("click", () => handleNavClick(btn.dataset.nav));
       });
 
+      el.navBrand = document.getElementById("navBrand");
+      el.navBrand.addEventListener("click", (e) => {
+        e.preventDefault();
+        handleNavClick("dashboard-top");
+      });
+
       el.mobileMenuBtn.addEventListener("click", () => {
         const isOpen = el.mobileNavDrawer.classList.toggle("open");
         el.mobileMenuBtn.setAttribute("aria-expanded", String(isOpen));
       });
 
-      // Category cards click (delegation)
+      // Scheme type cards click (delegation)
       el.categoryGrid.addEventListener("click", (e) => {
         const card = e.target.closest(".category-card");
         if (!card) return;
-        const clickedCat = card.dataset.cat;
-        state.filters.category = state.filters.category === clickedCat ? "All" : clickedCat;
-        el.categoryFilter.value = state.filters.category;
+        const clicked = card.dataset.cat;
+        state.filters.type = (state.filters.type === clicked || clicked === "All") ? "All" : clicked;
+        el.categoryFilter.value = state.filters.type;
         renderCategories();
         renderSchemes();
         document.getElementById("schemes-section").scrollIntoView({ behavior: "smooth", block: "start" });
       });
 
       el.clearCategoryBtn.addEventListener("click", () => {
-        state.filters.category = "All";
+        state.filters.type = "All";
         el.categoryFilter.value = "All";
         renderCategories();
         renderSchemes();
@@ -2814,26 +3645,33 @@
       // Eligibility Form submit & reset
       el.eligibilityForm.addEventListener("submit", (e) => {
         e.preventDefault();
+        const R = ROLES[state.session.role];
+        const fieldEl = $("profRoleField");
+        let fieldValue = fieldEl ? fieldEl.value : "";
+        if (R.field.type === "number") {
+          fieldValue = Math.max(0, Math.round((Number(fieldValue) || 0) * 100) / 100);
+        }
         state.profile = {
-          name: el.profName.value.trim() || "Founder",
+          name: el.profName.value.trim() || state.session.name || R.label,
           age: Math.max(0, Math.min(120, Number(el.profAge.value) || 0)),
           gender: el.profGender.value,
           state: el.profState.value,
           income: Math.max(0, Number(el.profIncome.value) || 0),
           category: el.profCategory.value,
-          occupation: el.profOccupation.value
+          occupation: R.occupation,
+          extra: { [R.field.key]: fieldValue }
         };
-        Storage.set("schemesetu_profile", state.profile);
+        saveProfile();
         syncDashboardUI();
         showToast("Eligibility scores updated for " + state.profile.name + "!");
         document.getElementById("schemes-section").scrollIntoView({ behavior: "smooth", block: "start" });
       });
 
       el.resetProfileBtn.addEventListener("click", () => {
-        state.profile = { ...DEFAULT_PROFILE, name: (state.session && state.session.name) || DEFAULT_PROFILE.name };
-        Storage.set("schemesetu_profile", state.profile);
+        state.profile = defaultProfileFor(state.session.role, state.session.name);
+        saveProfile();
         syncDashboardUI();
-        showToast("Profile reset to default entrepreneur values.");
+        showToast("Profile reset to default " + ROLES[state.session.role].label.toLowerCase() + " values.");
       });
 
       // Search & Filter controls
@@ -2843,7 +3681,7 @@
       });
 
       el.categoryFilter.addEventListener("change", (e) => {
-        state.filters.category = e.target.value;
+        state.filters.type = e.target.value;
         renderCategories();
         renderSchemes();
       });
@@ -2859,7 +3697,7 @@
       });
 
       el.resetFiltersBtn.addEventListener("click", () => {
-        state.filters = { search: "", category: "All", status: "All", savedOnly: false };
+        state.filters = { search: "", type: "All", status: "All", savedOnly: false };
         el.schemeSearch.value = "";
         el.categoryFilter.value = "All";
         el.statusFilter.value = "All";
@@ -2902,22 +3740,22 @@
       el.chatSuggestions.addEventListener("click", (e) => {
         const chip = e.target.closest(".chat-chip");
         if (!chip) return;
-        const question = chip.dataset.q;
-        appendChatMessage("user", question);
-        setTimeout(() => appendChatMessage("bot", generateBotReply(question)), 180);
+        askBot(chip.dataset.q);
       });
 
       el.chatForm.addEventListener("submit", (e) => {
         e.preventDefault();
         const text = el.chatInput.value.trim();
         if (!text) return;
-        appendChatMessage("user", text);
         el.chatInput.value = "";
-        setTimeout(() => appendChatMessage("bot", generateBotReply(text)), 180);
+        askBot(text);
       });
 
+      // Back / forward & manual URL changes
+      window.addEventListener("hashchange", renderRoute);
+
       /* ----------------------------------------------------------------------
-         14. INITIALIZE APP
+         16. INITIALIZE APP
          ---------------------------------------------------------------------- */
       applyTheme(state.theme, false);
       populateStatesDropdown();
