@@ -1,4 +1,8 @@
-# SchemeSetu — Government Scheme Discovery for Entrepreneurs, Students, Farmers & Senior Citizens
+# SchemeSetu – Scheme Matching for Marginalized Entrepreneurs
+
+**Entrepreneur & Citizen Scheme Discovery Platform**
+
+🔗 **Live demo:** https://schemesetu-wine-pi.vercel.app
 
 SchemeSetu is a zero-dependency, single-file front-end prototype built with plain HTML, CSS, and vanilla JavaScript. It helps Indian citizens discover government schemes they qualify for using rule-based AI eligibility matching.
 
