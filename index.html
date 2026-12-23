@@ -4050,6 +4050,7 @@
           status = "Partially Eligible";
           badgeClass = "match-partial";
           fillClass = "fill-partial";
+          score = Math.min(score, 75);
           missedReasons.unshift(scheme.role === "citizen"
             ? "it is a general welfare scheme, so check its exact criteria on the official portal"
             : "it is mainly for " + role.plural.toLowerCase());
