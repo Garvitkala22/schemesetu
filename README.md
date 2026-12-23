@@ -4,6 +4,8 @@
 
 🔗 **Live demo:** https://schemesetu-wine-pi.vercel.app
 
+🗄️ **Live API:** [/api/health](https://schemesetu-wine-pi.vercel.app/api/health) · [/api/schemes](https://schemesetu-wine-pi.vercel.app/api/schemes) · [/api/govdata](https://schemesetu-wine-pi.vercel.app/api/govdata) — Neon Postgres database `schemesetu-db`, synced daily from data.gov.in
+
 SchemeSetu helps Indian citizens discover government schemes they qualify for using rule-based AI eligibility matching. The front end is a single HTML/CSS/vanilla-JS file; the back end is a set of Vercel serverless API routes backed by a **Neon Postgres database** that is **synced every day from the Open Government Data Platform India (data.gov.in)**.
 
 ## Two Separate Portals
