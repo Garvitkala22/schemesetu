@@ -2548,6 +2548,10 @@
     .gov-tag.p-student { background: var(--accent-soft); color: var(--accent); }
     .gov-empty { grid-column: 1 / -1; padding: 22px; text-align: center; color: var(--text-muted); background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--radius-md); font-size: 0.9rem; }
     .gov-more { display: flex; justify-content: center; margin-top: 14px; }
+    .src-badge { font-size: 0.68rem; font-weight: 800; padding: 3px 8px; border-radius: 99px; letter-spacing: 0.02em; }
+    .src-badge.src-api { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
+    .src-badge.src-verified { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
+    .badge-row { flex-wrap: wrap; }
     @media (max-width: 900px) { .gov-list { grid-template-columns: 1fr; } .gov-stats { grid-template-columns: repeat(2, 1fr); } }
   </style>
 </head>
@@ -2609,8 +2613,8 @@
               <button type="button" class="lp-btn lp-btn-text" data-panel="try">Try a live match →</button>
             </div>
             <div class="lp-trust">
-              <div class="lp-trust-item"><div class="lp-trust-num" data-count="21" data-suffix="+">0</div><div class="lp-trust-label">Verified schemes</div></div>
-              <div class="lp-trust-item"><div class="lp-trust-num" data-count="6">0</div><div class="lp-trust-label">Scheme categories</div></div>
+              <div class="lp-trust-item"><div class="lp-trust-num" id="lpTrustSchemes" data-count="800" data-suffix="+">0</div><div class="lp-trust-label">Schemes via live API</div></div>
+              <div class="lp-trust-item"><div class="lp-trust-num" data-count="8">0</div><div class="lp-trust-label">Eligibility checks</div></div>
               <div class="lp-trust-item"><div class="lp-trust-num" data-count="100">0</div><div class="lp-trust-label">Point match score</div></div>
               <div class="lp-trust-item"><div class="lp-trust-num">₹0</div><div class="lp-trust-label">Always free</div></div>
             </div>
@@ -2781,11 +2785,11 @@
         <div>
           <div class="hero-stats" aria-label="Portal summary">
             <div class="stat-box">
-              <div id="heroStatPortal" class="stat-value">11</div>
+              <div id="heroStatPortal" class="stat-value">—</div>
               <div id="heroStatPortalLabel" class="stat-label">Entrepreneur schemes</div>
             </div>
             <div class="stat-box">
-              <div id="heroStatTotal" class="stat-value">21</div>
+              <div id="heroStatTotal" class="stat-value">—</div>
               <div class="stat-label">Total schemes</div>
             </div>
             <div class="stat-box">
@@ -2989,9 +2993,25 @@
               </select>
             </div>
 
-            <div class="form-group span-2">
+            <div class="form-group">
               <label for="profState">State / Union Territory</label>
               <select id="profState" class="form-control" required></select>
+            </div>
+
+            <div class="form-group">
+              <label for="profArea">Area of Residence</label>
+              <select id="profArea" class="form-control" required>
+                <option value="Urban">Urban (city / town)</option>
+                <option value="Rural">Rural (village)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="profDisability">Person with Disability (PwD)</label>
+              <select id="profDisability" class="form-control" required>
+                <option value="No">No</option>
+                <option value="Yes">Yes (40% or more)</option>
+              </select>
             </div>
 
             <div class="form-group">
@@ -3065,6 +3085,7 @@
         </div>
 
         <div id="schemesGrid" class="schemes-grid"></div>
+        <div class="gov-more"><button type="button" id="schemesMoreBtn" class="btn btn-outline btn-sm hidden">Show more schemes</button></div>
       </section>
 
       <!-- Live government data (Neon database, synced daily from data.gov.in) -->
@@ -3269,7 +3290,8 @@
           types: [
             { id: "Business Loans", icon: "🏦", tagline: "Collateral-free bank loans", keys: ["loan", "bank", "finance", "credit"] },
             { id: "Subsidies & Grants", icon: "💰", tagline: "Grants, subsidies & tax benefits", keys: ["grant", "subsidy", "seed", "funding", "fund", "tax", "certification"] },
-            { id: "Credit Guarantees", icon: "🛡️", tagline: "Government-backed loan guarantees", keys: ["guarantee", "collateral"] }
+            { id: "Credit Guarantees", icon: "🛡️", tagline: "Government-backed loan guarantees", keys: ["guarantee", "collateral"] },
+            { id: "Live Govt Schemes", icon: "🔌", tagline: "Synced daily from data.gov.in", keys: ["live", "api", "government data", "data.gov"] }
           ],
           generalKeys: ["entrepreneur", "business", "startup", "msme", "founder", "all schemes"],
           chips: [
@@ -3281,7 +3303,7 @@
           docs: ["Aadhaar Card & PAN Card", "Detailed Project Report (DPR) or Pitch Deck", "Udyam Registration / DPIIT Recognition (if applicable)", "Business Address Proof", "Bank Account Statement (6–12 months)"],
           demo: {
             email: "demo.entrepreneur@schemesetu.in",
-            profile: { name: "Rohan Verma", age: 26, gender: "Male", state: "Madhya Pradesh", income: 600000, category: "General", extra: { bizType: "msme" } }
+            profile: { name: "Rohan Verma", age: 26, gender: "Male", state: "Madhya Pradesh", area: "Urban", disability: "No", income: 600000, category: "General", extra: { bizType: "msme" } }
           }
         },
 
@@ -3326,7 +3348,8 @@
           types: [
             { id: "Merit Scholarships", icon: "🏅", tagline: "Merit-cum-means & girls' scholarships", keys: ["merit", "girl", "pragati", "central sector"] },
             { id: "Category Scholarships", icon: "🤝", tagline: "SC / ST / OBC / EBC / DNT support", keys: ["sc", "st", "obc", "category", "caste", "reserved"] },
-            { id: "Loans & Internships", icon: "💼", tagline: "Study loans & paid internships", keys: ["loan", "bank", "internship", "stipend", "job"] }
+            { id: "Loans & Internships", icon: "💼", tagline: "Study loans & paid internships", keys: ["loan", "bank", "internship", "stipend", "job"] },
+            { id: "Live Govt Schemes", icon: "🔌", tagline: "Synced daily from data.gov.in", keys: ["live", "api", "government data", "data.gov"] }
           ],
           generalKeys: ["student", "scholarship", "college", "education", "study", "all schemes"],
           chips: [
@@ -3338,7 +3361,7 @@
           docs: ["Aadhaar Card (for NSP One Time Registration)", "Family Income Certificate", "Previous Year Marksheet", "Caste Certificate (if applicable)", "Institution Bonafide / Admission Letter", "Aadhaar-seeded Bank Account Passbook"],
           demo: {
             email: "demo.student@schemesetu.in",
-            profile: { name: "Priya Sharma", age: 19, gender: "Female", state: "Madhya Pradesh", income: 300000, category: "OBC", extra: { eduLevel: "tech" } }
+            profile: { name: "Priya Sharma", age: 19, gender: "Female", state: "Madhya Pradesh", area: "Rural", disability: "No", income: 300000, category: "OBC", extra: { eduLevel: "tech" } }
           }
         }
       };
@@ -3356,6 +3379,13 @@
       ];
 
       const ALL_CATEGORIES = ["General", "OBC", "SC", "ST"];
+
+      // Schemes from the live API that are open to every citizen (not one portal)
+      const CITIZEN_ROLE = {
+        id: "citizen", label: "Citizen", plural: "All Citizens", icon: "🏛️", category: "All Citizens",
+        portal: "General Welfare", occupation: "Citizen", field: { key: "__none", type: "select", options: [] }, types: []
+      };
+      const roleOf = (s) => ROLES[s && s.role] || CITIZEN_ROLE;
 
       /* ----------------------------------------------------------------------
          3. GOVERNMENT SCHEME DATASET — 21 SCHEMES ACROSS 2 PORTALS
@@ -3469,7 +3499,7 @@
           category: "Entrepreneurs",
           description: "Ministry of Housing & Urban Affairs micro-credit scheme for urban street vendors, giving collateral-free working-capital loans in three tranches plus digital-payment support.",
           benefits: "Working-capital loans of ₹15,000, ₹25,000 and ₹50,000 in three tranches, interest subsidy on timely repayment, digital cashback and a UPI-linked RuPay credit card (up to ₹30,000) after the 2nd loan.",
-          rules: { minAge: 18, maxAge: 99, maxIncome: null, gender: "All", categories: ALL_CATEGORIES, fit: { values: ["vendor"], text: "urban street vendors" } },
+          rules: { minAge: 18, maxAge: 99, maxIncome: null, gender: "All", categories: ALL_CATEGORIES, area: "Urban", fit: { values: ["vendor"], text: "urban street vendors" } },
           documents: ["Aadhaar Card (linked to mobile)", "Certificate of Vending / Letter of Recommendation from ULB", "Bank Account Details", "Survey Reference Number (if available)"],
           applyLink: "https://www.myscheme.gov.in/schemes/pm-svanidhi"
         },
@@ -3666,8 +3696,10 @@
         filters: { search: "", type: "All", status: "All", savedOnly: false },
         activeModalSchemeId: null,
         chatRole: null,
-        renderedRole: null
+        renderedRole: null,
+        visible: 24
       };
+      const PAGE_SIZE = 24;
 
       /* ----------------------------------------------------------------------
          5. DOM REFERENCES
@@ -3855,7 +3887,7 @@
          ---------------------------------------------------------------------- */
       function checkFit(scheme, profile) {
         const fit = scheme.rules.fit;
-        const role = ROLES[scheme.role];
+        const role = roleOf(scheme);
         if (!fit) return { ok: true, open: true };
         const value = profile.extra ? profile.extra[role.field.key] : undefined;
         let ok;
@@ -3868,41 +3900,49 @@
         return { ok, open: false, text: fit.text };
       }
 
+      /* Eligibility engine — 8 checks, 100 points:
+         target group 25 · age 15 · income 15 · gender 10 · social category 10 ·
+         state / UT 10 · rural-urban area 10 · disability (PwD) 5 */
       function evaluateScheme(scheme, profile) {
         const r = scheme.rules;
         const age = Number(profile.age) || 0;
         const income = Number(profile.income) || 0;
         const gender = profile.gender || "Male";
         const category = profile.category || "General";
-        const role = ROLES[scheme.role];
+        const userState = profile.state || "";
+        const area = profile.area === "Rural" ? "Rural" : (profile.area === "Urban" ? "Urban" : "");
+        const pwd = profile.disability === "Yes";
+        const role = roleOf(scheme);
 
         let score = 0;
         let eligibleOk = true;
         const matchedReasons = [];
         const missedReasons = [];
 
-        // 1. Target group / portal-specific fit (30 points)
-        const profileRole = ROLE_IDS.find((r) => ROLES[r].occupation === profile.occupation);
-        const fit = profileRole && profileRole !== scheme.role
-          ? { ok: false, open: false, text: role.plural.toLowerCase() + " (" + role.portal + ")" }
-          : checkFit(scheme, profile);
+        // 1. Target group / portal fit (25)
+        const profileRole = ROLE_IDS.find((x) => ROLES[x].occupation === profile.occupation);
+        const fit = scheme.role === "citizen"
+          ? { ok: true, open: true }
+          : (profileRole && profileRole !== scheme.role
+            ? { ok: false, open: false, text: role.plural.toLowerCase() + " (" + role.portal + ")" }
+            : checkFit(scheme, profile));
         if (fit.open) {
-          score += 30;
-          matchedReasons.push("open to all " + role.plural.toLowerCase());
+          score += 25;
+          matchedReasons.push(scheme.role === "citizen" ? "it is open to all citizens" : "open to all " + role.plural.toLowerCase());
         } else if (fit.ok) {
-          score += 30;
+          score += 25;
           matchedReasons.push("you fit its target group (" + fit.text + ")");
         } else {
           eligibleOk = false;
           missedReasons.push("it is meant for " + fit.text);
         }
 
-        // 2. Age (25 points)
+        // 2. Age (15)
         if (age >= r.minAge && age <= r.maxAge) {
-          score += 25;
-          matchedReasons.push("age (" + age + ") fits " + ageRangeText(r));
+          score += 15;
+          if (r.minAge > 0 || r.maxAge < 100) matchedReasons.push("age (" + age + ") fits " + ageRangeText(r));
         } else if (age >= r.minAge - 3 && age <= r.maxAge + 3) {
-          score += 12;
+          score += 7;
           eligibleOk = false;
           missedReasons.push("age (" + age + ") is slightly outside " + ageRangeText(r));
         } else {
@@ -3910,15 +3950,14 @@
           missedReasons.push("it requires age " + ageRangeText(r));
         }
 
-        // 3. Income (25 points)
+        // 3. Income (15)
         if (r.maxIncome == null) {
-          score += 25;
-          matchedReasons.push("there is no income limit");
+          score += 15;
         } else if (income <= r.maxIncome) {
-          score += 25;
+          score += 15;
           matchedReasons.push("income is within the " + formatRupees(r.maxIncome) + " limit");
         } else if (income <= r.maxIncome * 1.25) {
-          score += 10;
+          score += 6;
           eligibleOk = false;
           missedReasons.push("income slightly exceeds " + formatRupees(r.maxIncome));
         } else {
@@ -3926,7 +3965,7 @@
           missedReasons.push("income exceeds the " + formatRupees(r.maxIncome) + " limit");
         }
 
-        // 4. Gender & Social Category (20 points)
+        // 4 + 5. Gender (10) & social category (10)
         if (r.gender === "FemaleOrSCST") {
           if (gender === "Female" || category === "SC" || category === "ST") {
             score += 20;
@@ -3936,17 +3975,58 @@
             missedReasons.push("it is reserved for SC/ST or women entrepreneurs");
           }
         } else {
-          const genderOk = r.gender === "All" || r.gender === gender;
-          const catOk = r.categories.includes(category);
-          if (genderOk && catOk) {
-            score += 20;
+          if (r.gender === "All" || r.gender === gender) {
+            score += 10;
             if (r.gender !== "All") matchedReasons.push("it is for " + r.gender.toLowerCase() + " applicants like you");
-            else if (r.categories.length < 4) matchedReasons.push("it supports the " + category + " category");
           } else {
             eligibleOk = false;
-            if (!genderOk) missedReasons.push("it is only for " + r.gender.toLowerCase() + " applicants");
-            if (!catOk) missedReasons.push("it is for " + r.categories.join("/") + " categories");
+            missedReasons.push("it is only for " + r.gender.toLowerCase() + " applicants");
           }
+          if (r.categories.includes(category)) {
+            score += 10;
+            if (r.categories.length < 4) matchedReasons.push("it supports the " + category + " category");
+          } else {
+            eligibleOk = false;
+            missedReasons.push("it is for " + r.categories.join("/") + " categories");
+          }
+        }
+
+        // 6. State / UT of residence (10)
+        const states = Array.isArray(r.states) && r.states.length ? r.states : null;
+        if (!states) {
+          score += 10;
+        } else if (!userState || states.includes(userState)) {
+          score += 10;
+          if (userState) matchedReasons.push("it runs in your state (" + userState + ")");
+        } else {
+          eligibleOk = false;
+          missedReasons.push("it is a " + states.join("/") + " state scheme");
+        }
+
+        // 7. Rural / urban area (10)
+        const needArea = r.area === "Rural" || r.area === "Urban" ? r.area : null;
+        if (!needArea) {
+          score += 10;
+        } else if (!area || area === needArea) {
+          score += 10;
+          if (area) matchedReasons.push("it covers " + needArea.toLowerCase() + " areas like yours");
+        } else {
+          eligibleOk = false;
+          missedReasons.push("it is for " + needArea.toLowerCase() + " areas");
+        }
+
+        // 8. Disability (5)
+        if (r.disability === "Required") {
+          if (pwd) {
+            score += 5;
+            matchedReasons.push("it supports persons with disabilities");
+          } else {
+            eligibleOk = false;
+            missedReasons.push("it is for persons with disabilities (PwD)");
+          }
+        } else {
+          score += 5;
+          if (r.disability === "Priority" && pwd) matchedReasons.push("PwD applicants get priority");
         }
 
         score = Math.max(0, Math.min(100, Math.round(score)));
@@ -3966,13 +4046,14 @@
 
         let explanation;
         if (status === "Highly Eligible") {
-          explanation = "Strong fit: " + matchedReasons.slice(0, 3).join(", ") + ".";
+          explanation = "Strong fit: " + (matchedReasons.slice(0, 3).join(", ") || "you meet every listed condition") + ".";
         } else if (status === "Partially Eligible") {
-          explanation = "Partial fit: " + (missedReasons[0] ? missedReasons[0] : "check scheme guidelines") +
+          explanation = "Partial fit: " + (missedReasons.length ? missedReasons.slice(0, 2).join(" and ") : "check scheme guidelines") +
             (matchedReasons[0] ? ", though " + matchedReasons[0] : "") + ".";
         } else {
           explanation = "Low match: " + missedReasons.slice(0, 2).join(" and ") + ".";
         }
+        if (scheme.source === "api") explanation += " (Rules read from the data.gov.in record — confirm on the official portal.)";
 
         return { score, status, badgeClass, fillClass, explanation };
       }
@@ -3981,7 +4062,9 @@
         return SCHEMES_DATA.map((scheme) => ({
           ...scheme,
           match: evaluateScheme(scheme, state.profile)
-        })).sort((a, b) => b.match.score - a.match.score);
+        })).sort((a, b) => (b.match.score - a.match.score) ||
+          ((a.source === "api") - (b.source === "api")) ||
+          String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")));
       }
 
       /* ----------------------------------------------------------------------
@@ -4024,7 +4107,7 @@
         }
         const validIds = new Set(SCHEMES_DATA.map((s) => s.id));
         const saved = Storage.get(userKey("schemesetu_saved"));
-        state.savedIds = (Array.isArray(saved) ? saved : []).filter((id) => validIds.has(id));
+        state.savedIds = (Array.isArray(saved) ? saved : []).filter((id) => validIds.has(id) || String(id).indexOf("gov-") === 0);
       }
 
       function saveProfile() {
@@ -4286,7 +4369,7 @@
         el.categoriesHeading.textContent = "Explore " + R.label + " Schemes by Type";
         el.categoriesSubtext.textContent = "Pick a scheme type to filter the " + R.label.toLowerCase() + " schemes recommended for you.";
         el.profileSubtext.textContent = R.profileText;
-        el.schemesSubtext.textContent = "All " + SCHEMES_DATA.length + " schemes (every portal), ranked from highest to lowest match for your " + R.label.toLowerCase() + " profile.";
+        el.schemesSubtext.textContent = "All " + SCHEMES_DATA.length.toLocaleString("en-IN") + " schemes" + (dataSource === "database" ? " (verified rules + live data.gov.in records from our database)" : "") + ", ranked from highest to lowest match for your " + R.label.toLowerCase() + " profile on 8 eligibility checks.";
         el.schemeSearch.placeholder = R.searchPlaceholder;
 
         // Type filter dropdown
@@ -4324,6 +4407,8 @@
         el.profAge.value = p.age ?? "";
         el.profGender.value = p.gender || "Male";
         el.profState.value = p.state || "Madhya Pradesh";
+        $("profArea").value = p.area === "Rural" ? "Rural" : "Urban";
+        $("profDisability").value = p.disability === "Yes" ? "Yes" : "No";
         el.profIncome.value = p.income ?? "";
         el.profCategory.value = p.category || "General";
         const fieldEl = $("profRoleField");
@@ -4337,7 +4422,7 @@
         const R = ROLES[state.session.role];
         const schemes = roleSchemes();
         const cards = [
-          { id: "All", icon: R.icon, title: "All " + SCHEMES_DATA.length + " Schemes", tagline: schemes.length + " for " + R.plural.toLowerCase() + " + other portals", count: SCHEMES_DATA.length, featured: true }
+          { id: "All", icon: R.icon, title: "All " + SCHEMES_DATA.length.toLocaleString("en-IN") + " Schemes", tagline: schemes.length.toLocaleString("en-IN") + " for " + R.plural.toLowerCase() + " · " + (dataSource === "database" ? "live from API" : "offline list"), count: SCHEMES_DATA.length, featured: true }
         ].concat(R.types.map((t) => ({
           id: t.id, icon: t.icon, title: t.id, tagline: t.tagline,
           count: schemes.filter((s) => s.type === t.id).length
@@ -4360,7 +4445,8 @@
         el.clearCategoryBtn.classList.toggle("hidden", state.filters.type === "All");
       }
 
-      function renderSchemes() {
+      function renderSchemes(keepPage) {
+        if (!keepPage) state.visible = PAGE_SIZE;
         const evaluated = getEvaluatedSchemes();
         const total = evaluated.length;
 
@@ -4392,7 +4478,13 @@
         el.resetFiltersBtn.classList.toggle("hidden", !hasActiveFilters);
         const tf = state.filters.type;
         const tfLabel = tf.indexOf("portal:") === 0 ? ROLES[tf.slice(7)].plural : tf;
-        el.resultsCountText.textContent = `Showing ${filtered.length} of ${total} schemes` +
+        const moreBtn = document.getElementById("schemesMoreBtn");
+        if (moreBtn) {
+          const left = filtered.length - state.visible;
+          moreBtn.classList.toggle("hidden", left <= 0);
+          moreBtn.textContent = "Show more schemes (" + Math.max(0, left).toLocaleString("en-IN") + " left)";
+        }
+        el.resultsCountText.textContent = `Showing ${Math.min(filtered.length, state.visible).toLocaleString("en-IN")} of ${filtered.length.toLocaleString("en-IN")} matching · ${total.toLocaleString("en-IN")} schemes in total` +
           (tf !== "All" ? ` in ${tfLabel}` : "") +
           (state.filters.savedOnly ? " (Saved only)" : "");
 
@@ -4406,14 +4498,16 @@
           return;
         }
 
-        el.schemesGrid.innerHTML = filtered.map((s) => {
+        el.schemesGrid.innerHTML = filtered.slice(0, state.visible).map((s) => {
           const isSaved = state.savedIds.includes(s.id);
+          const isApi = s.source === "api";
           return `
             <article class="scheme-card" data-scheme-id="${escapeHtml(s.id)}">
               <div class="scheme-top">
                 <div class="badge-row">
-                  <span class="cat-badge">${escapeHtml(s.role === currentRole() ? s.type : ROLES[s.role].icon + " " + s.category)}</span>
+                  <span class="cat-badge">${escapeHtml(s.role === currentRole() ? s.type : roleOf(s).icon + " " + s.category)}</span>
                   <span class="match-badge ${s.match.badgeClass}">${escapeHtml(s.match.status)}</span>
+                  <span class="src-badge ${isApi ? "src-api" : "src-verified"}">${isApi ? "🔌 Live API" : "✓ Verified"}</span>
                 </div>
                 <button
                   type="button"
@@ -4431,7 +4525,7 @@
 
               <h3 class="scheme-title">${escapeHtml(s.name)}</h3>
               <p class="scheme-desc">${escapeHtml(s.description)}</p>
-              <div class="scheme-benefit"><strong>Benefit:</strong> ${escapeHtml(s.benefits)}</div>
+              <div class="scheme-benefit"><strong>${isApi ? "Source:" : "Benefit:"}</strong> ${escapeHtml(s.benefits)}</div>
 
               <div class="match-bar-wrap">
                 <div class="match-bar-head">
@@ -4447,7 +4541,7 @@
 
               <div class="scheme-actions">
                 <button type="button" class="btn btn-outline btn-sm" data-action="details" data-id="${escapeHtml(s.id)}">View Details</button>
-                <a href="${escapeHtml(s.applyLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Apply ↗</a>
+                <a href="${escapeHtml(s.applyLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">${isApi ? "Official page ↗" : "Apply ↗"}</a>
               </div>
             </article>
           `;
@@ -4523,16 +4617,19 @@
           `Age: ${ageRangeText(r)}`,
           `Max Income: ${r.maxIncome == null ? "No income limit" : formatRupees(r.maxIncome) + " / yr"}`,
           `Gender: ${priority}`,
-          `Who: ${r.fit ? r.fit.text : "All " + ROLES[scheme.role].plural.toLowerCase()}`,
-          `Category: ${r.categories.length === 4 ? "All Categories" : r.categories.join(", ")}`
+          `Who: ${r.fit ? r.fit.text : (scheme.role === "citizen" ? "All citizens" : "All " + roleOf(scheme).plural.toLowerCase())}`,
+          `Category: ${r.categories.length === 4 ? "All Categories" : r.categories.join(", ")}`,
+          `State: ${Array.isArray(r.states) && r.states.length ? r.states.join(", ") : "All India"}`,
+          `Area: ${r.area === "Rural" || r.area === "Urban" ? r.area + " only" : "Rural & Urban"}`,
+          `Disability: ${r.disability === "Required" ? "PwD only" : (r.disability === "Priority" ? "PwD priority" : "Open to all")}`
         ];
         el.modalCriteria.innerHTML = criteriaItems
           .map((item) => `<span class="criteria-pill">${escapeHtml(item)}</span>`)
           .join("");
 
-        el.modalDocuments.innerHTML = scheme.documents
-          .map((doc) => `<li><span>📄</span><span>${escapeHtml(doc)}</span></li>`)
-          .join("");
+        el.modalDocuments.innerHTML = scheme.documents.length
+          ? scheme.documents.map((doc) => `<li><span>📄</span><span>${escapeHtml(doc)}</span></li>`).join("")
+          : `<li><span>ℹ️</span><span>This scheme comes from the live data.gov.in API. Check the official ministry portal for its exact document checklist (usually Aadhaar, income and category certificates, and bank details).</span></li>`;
 
         el.modalApplyLink.href = scheme.applyLink;
         updateModalSaveButton(schemeId);
@@ -4596,9 +4693,9 @@
         if (mentioned) {
           const s = evaluated.find((x) => x.id === mentioned.id);
           if (mentioned.role !== role) {
-            return `${s.name} is mainly for ${ROLES[s.role].plural} (${s.match.score}% match for you — ${s.match.status})\n` +
+            return `${s.name} is mainly for ${roleOf(s).plural} (${s.match.score}% match for you — ${s.match.status})\n` +
               `• Benefit: ${s.benefits}\n• AI Note: ${s.match.explanation}\n` +
-              `It is listed in your dashboard too — use the ${ROLES[s.role].plural} filter to find it.`;
+              `It is listed in your dashboard too — search for it in the scheme list.`;
           }
           return `${s.name} (${s.match.score}% match — ${s.match.status})\n` +
             `• Benefit: ${s.benefits}\n` +
@@ -4638,12 +4735,13 @@
         }
 
         const groupReply = (r) => {
-          const lines = evaluated.filter((s) => s.role === r).map((s) => `• ${s.name} (${s.match.score}% match)`).join("\n");
-          return `${ROLES[r].icon} ${ROLES[r].plural} schemes (match % for your profile):\n${lines}`;
+          const all = evaluated.filter((s) => s.role === r);
+          const lines = all.slice(0, 10).map((s) => `• ${s.name} (${s.match.score}% match)`).join("\n");
+          return `${ROLES[r].icon} ${ROLES[r].plural} schemes — top ${Math.min(10, all.length)} of ${all.length} for your profile:\n${lines}`;
         };
         const allSchemesReply = () => {
           const lines = evaluated.slice(0, 8).map((s) => `• ${s.name} (${s.match.score}% match)`).join("\n");
-          return `Your dashboard lists all ${evaluated.length} schemes. Your best matches:\n${lines}\n\nUse the filter to view Entrepreneur or Student schemes.`;
+          return `Your dashboard lists ${evaluated.length.toLocaleString("en-IN")} schemes (verified + live from data.gov.in). Your best matches:\n${lines}\n\nUse the filter to view Entrepreneur or Student schemes.`;
         };
 
         // 6. A group of schemes ("show startup schemes", "student scholarships"...)
@@ -4658,8 +4756,9 @@
         // 7. Scheme type (e.g. loans, scholarships, pension)
         for (const t of R.types) {
           if (hasWord(q, t.keys)) {
-            const lines = evaluated.filter((s) => s.role === role && s.type === t.id).map((s) => `• ${s.name} (${s.match.score}% match)`).join("\n");
-            return `${t.icon} ${t.id} on your ${R.portal}:\n${lines}\n\nClick the "${t.id}" card on the dashboard to filter them.`;
+            const all = evaluated.filter((s) => s.role === role && s.type === t.id);
+            const lines = all.slice(0, 10).map((s) => `• ${s.name} (${s.match.score}% match)`).join("\n");
+            return `${t.icon} ${t.id} on your ${R.portal} — top ${Math.min(10, all.length)} of ${all.length}:\n${lines}\n\nClick the "${t.id}" card on the dashboard to filter them.`;
           }
         }
 
@@ -4789,6 +4888,8 @@
           age: Math.max(0, Math.min(120, Number(el.profAge.value) || 0)),
           gender: el.profGender.value,
           state: el.profState.value,
+          area: $("profArea").value,
+          disability: $("profDisability").value,
           income: Math.max(0, Number(el.profIncome.value) || 0),
           category: el.profCategory.value,
           occupation: R.occupation,
@@ -5034,15 +5135,7 @@
         ).join("");
 
         // Coverage summary (counts only — no list of every scheme)
-        $id("lpCoverage").innerHTML = ROLE_IDS.map((r) => {
-          const list = roleSchemes(r);
-          const chips = ROLES[r].types.map((t) => {
-            const n = list.filter((s) => s.type === t.id).length;
-            return `<span>${t.icon} ${escapeHtml(t.id)} · ${n}</span>`;
-          }).join("");
-          return `<div class="lp-cov"><h4>${ROLES[r].icon} ${escapeHtml(ROLES[r].portal)} <b>${list.length}</b></h4><div class="chips">${chips}</div></div>`;
-        }).join("") +
-          `<div class="lp-cov api" id="lpApiCard"><h4>🔌 Live government data <b id="lpApiCount">${SCHEMES_DATA.length}+</b></h4><p id="lpApiText">Connecting to the SchemeSetu database, synced daily from the Open Government Data Platform (data.gov.in)…</p><span class="soon" id="lpApiBadge">CONNECTING</span></div>`;
+        renderLandingCoverage();
 
         // Panel switching (landing is one full screen; no long scrolling)
         const panels = ["home", "features", "how", "try"];
@@ -5116,7 +5209,7 @@
           };
           const results = roleSchemes(qmRole)
             .map((s) => ({ s, r: evaluateScheme(s, profile) }))
-            .sort((a, b) => b.r.score - a.r.score);
+            .sort((a, b) => (b.r.score - a.r.score) || ((a.s.source === "api") - (b.s.source === "api")));
           const hi = results.filter((x) => x.r.status === "Highly Eligible").length;
           const pa = results.filter((x) => x.r.status === "Partially Eligible").length;
           $id("qmSummary").innerHTML = `<span class="hi">${hi} highly eligible</span><span class="pa">${pa} partial</span><span>${results.length} checked</span>`;
@@ -5207,17 +5300,109 @@
       const gov = { portal: "mine", q: "", offset: 0, limit: 10, total: 0, loaded: false, timer: null };
       let dataSource = "built-in";
 
-      // Schemes come from the database when it is reachable; the built-in list is the offline fallback.
+      const live = { loaded: false, count: 0, catalogue: 0, lastSync: null, byPortal: {} };
+
+      const STATE_ALIASES = INDIAN_STATES.map((n) => [n, n.replace(" (NCT)", "").toLowerCase()]).concat([["Odisha", "orissa"]]);
+      function detectState(text) {
+        const t = String(text || "").toLowerCase();
+        const hit = STATE_ALIASES.find(([, alias]) => t.includes(alias));
+        return hit ? hit[0] : null;
+      }
+
+      // Turns one data.gov.in record from our database into a scheme with eligibility rules
+      // read from its title, ministry and sector (gender, category, state, area, disability, age).
+      function apiToScheme(it) {
+        const title = String(it.title || "").trim();
+        const text = (title + " " + (it.orgs || "") + " " + (it.sectors || "")).toLowerCase();
+        const role = it.portal === "entrepreneur" || it.portal === "student" ? it.portal : "citizen";
+        const cats = [];
+        if (/\bscs?\b|scheduled caste/.test(text)) cats.push("SC");
+        if (/\bsts?\b|scheduled tribe|tribal|adivasi/.test(text)) cats.push("ST");
+        if (/\bobcs?\b|backward class/.test(text)) cats.push("OBC");
+        const female = /\bwom[ae]n\b|\bgirls?\b|mahila|female|\bbeti\b|matru|maternity|widow/.test(text);
+        const area = /rural|gramin|grameen|village|panchayat|mgnreg|nrlm/.test(text) ? "Rural"
+          : (/urban|\bcity\b|cities|smart cit|amrut|municipal|metro/.test(text) ? "Urban" : "All");
+        const disability = /disab|divyang|\bpwds?\b|handicap|specially.abled/.test(text) ? "Required" : "All";
+        let minAge = 0, maxAge = 100;
+        if (role === "student") { minAge = 10; maxAge = 35; } else if (role === "entrepreneur") { minAge = 18; maxAge = 65; }
+        if (/old age|senior citizen|elderly|ignoaps|vridh/.test(text)) { minAge = 60; maxAge = 120; }
+        const st = it.org_type === "State" ? detectState((it.orgs || "") + " " + title) : null;
+        const org = it.orgs ? it.orgs.split("; ").slice(-1)[0] : "Government of India";
+        let type = "Live Govt Schemes";
+        if (role === "entrepreneur") {
+          if (/loan|credit|mudra|financ/.test(text)) type = "Business Loans";
+          else if (/guarantee/.test(text)) type = "Credit Guarantees";
+          else if (/subsid|grant|incentive/.test(text)) type = "Subsidies & Grants";
+        } else if (role === "student") {
+          if (/loan|intern|apprentic|stipend/.test(text)) type = "Loans & Internships";
+          else if (/scholar/.test(text)) type = cats.length ? "Category Scholarships" : "Merit Scholarships";
+        }
+        return {
+          id: "gov-" + it.id, role, type, source: "api", updatedAt: it.updated_at || "",
+          name: title,
+          category: role === "citizen" ? "All Citizens" : ROLES[role].category,
+          description: "Government " + (it.org_type ? it.org_type.toLowerCase() + "-level " : "") + "scheme record published by " + org +
+            " on the Open Government Data Platform (data.gov.in)" + (it.sectors ? " · sector: " + it.sectors.split("; ")[0] : "") + ".",
+          benefits: "data.gov.in · " + org + " · updated " + fmtDate(it.updated_at),
+          rules: { minAge, maxAge, maxIncome: null, gender: female ? "Female" : "All", categories: cats.length ? cats : ALL_CATEGORIES, states: st ? [st] : undefined, area, disability },
+          documents: [],
+          applyLink: "https://www.google.com/search?q=" + encodeURIComponent(title + " official site gov.in")
+        };
+      }
+
+      // Schemes come from the database (verified rules + live data.gov.in records).
+      // The built-in list is only the offline fallback.
       async function loadSchemesFromDatabase() {
         try {
-          const res = await apiGet("/schemes", 4000);
+          const [res, gov] = await Promise.all([
+            apiGet("/schemes", 6000),
+            apiGet("/govdata?compact=1", 12000).catch(() => null)
+          ]);
           if (!res || !res.ok || !Array.isArray(res.schemes) || !res.schemes.length) return;
-          const valid = res.schemes.filter((s) => s && s.id && s.role && s.rules && s.name);
-          if (!valid.length) return;
-          SCHEMES_DATA.splice(0, SCHEMES_DATA.length, ...valid);
+          const verified = res.schemes.filter((s) => s && s.id && s.role && s.rules && s.name).map((s) => ({ ...s, source: "verified" }));
+          const liveSchemes = gov && gov.ok && Array.isArray(gov.items) ? gov.items.map(apiToScheme).filter((s) => s.name) : [];
+          if (!verified.length) return;
+          SCHEMES_DATA.splice(0, SCHEMES_DATA.length, ...verified, ...liveSchemes);
           dataSource = "database";
-          if (state.session && state.profile && !el.dashboardView.classList.contains("hidden")) syncDashboardUI();
+          if (gov && gov.ok) {
+            live.loaded = true;
+            live.count = liveSchemes.length;
+            live.catalogue = gov.catalogueTotal || 0;
+            live.lastSync = gov.lastSync || null;
+            live.byPortal = gov.byPortal || {};
+          }
+          refreshAfterData();
         } catch (_) { /* keep built-in data */ }
+      }
+
+      function refreshAfterData() {
+        renderLandingCoverage();
+        const trust = document.getElementById("lpTrustSchemes");
+        if (trust) { trust.dataset.count = String(SCHEMES_DATA.length); trust.textContent = SCHEMES_DATA.length.toLocaleString("en-IN") + "+"; }
+        if (!el.authView.classList.contains("hidden")) setAuthRole(state.authRole);
+        if (state.session && state.profile && !el.dashboardView.classList.contains("hidden")) syncDashboardUI();
+      }
+
+      function renderLandingCoverage() {
+        const box = document.getElementById("lpCoverage");
+        if (!box) return;
+        const portals = ROLE_IDS.map((r) => {
+          const list = SCHEMES_DATA.filter((s) => s.role === r);
+          const chips = ROLES[r].types.map((t) => {
+            const n = list.filter((s) => s.type === t.id).length;
+            return `<span>${t.icon} ${escapeHtml(t.id)} · ${n.toLocaleString("en-IN")}</span>`;
+          }).join("");
+          return `<div class="lp-cov"><h4>${ROLES[r].icon} ${escapeHtml(ROLES[r].portal)} <b>${list.length.toLocaleString("en-IN")}</b></h4><div class="chips">${chips}</div></div>`;
+        }).join("");
+        const citizens = SCHEMES_DATA.filter((s) => s.role === "citizen").length;
+        const card = live.loaded
+          ? `<div class="lp-cov api" id="lpApiCard"><h4>🔌 Live government API <b>${fmtNum(SCHEMES_DATA.length)}+</b></h4>` +
+            `<p>${fmtNum(live.count)} scheme records synced from data.gov.in into our Neon Postgres database` +
+            (live.catalogue ? ` (out of ${fmtNum(live.catalogue)} scheme datasets in the government catalogue)` : "") +
+            `, plus ${fmtNum(citizens)} welfare schemes open to all citizens. Every one gets an 8-point eligibility score.` +
+            (live.lastSync ? ` Last daily sync: ${fmtDate(live.lastSync.ran_at)}.` : "") + `</p><span class="soon">● API CONNECTED · SYNCED DAILY</span></div>`
+          : `<div class="lp-cov api" id="lpApiCard"><h4>🔌 Live government API <b>…</b></h4><p>Connecting to the SchemeSetu database, synced daily from the Open Government Data Platform (data.gov.in)…</p><span class="soon">CONNECTING</span></div>`;
+        box.innerHTML = portals + card;
       }
 
       function govPortalParam() {
@@ -5270,7 +5455,7 @@
           more.classList.toggle("hidden", gov.offset >= gov.total);
           gov.loaded = true;
         } catch (err) {
-          if (!append) list.innerHTML = `<div class="gov-empty">Live data is not reachable right now. The 21 verified schemes above still work offline.</div>`;
+          if (!append) list.innerHTML = `<div class="gov-empty">Live data is not reachable right now. The verified schemes above still work offline.</div>`;
           more.classList.add("hidden");
         }
       }
@@ -5301,22 +5486,6 @@
         check();
       }
 
-      async function updateLandingApiCard() {
-        const count = document.getElementById("lpApiCount");
-        const text = document.getElementById("lpApiText");
-        const badge = document.getElementById("lpApiBadge");
-        if (!count) return;
-        try {
-          const res = await apiGet("/govdata?limit=1");
-          if (!res.ok) throw new Error();
-          count.textContent = fmtNum(res.all) + "+";
-          text.textContent = "Government scheme datasets stored in the SchemeSetu database and refreshed every day from data.gov.in" + (res.lastSync ? " (last sync " + fmtDate(res.lastSync.ran_at) + ")." : ".");
-          badge.textContent = "● LIVE";
-        } catch (_) {
-          text.textContent = "The matching engine is connected to a database that syncs scheme data daily from data.gov.in. Live data will appear here once the first sync finishes.";
-          badge.textContent = "SYNCING";
-        }
-      }
 
       /* ----------------------------------------------------------------------
          16. INITIALIZE APP
@@ -5326,8 +5495,8 @@
       initLanding();
       renderRoute();
       initGovSection();
+      document.getElementById("schemesMoreBtn").addEventListener("click", () => { state.visible += PAGE_SIZE; renderSchemes(true); });
       loadSchemesFromDatabase();
-      updateLandingApiCard();
     })();
   </script>
 </body>
