@@ -2524,6 +2524,31 @@
       .toast-container { top: auto; bottom: calc(84px + env(safe-area-inset-bottom)); left: 12px; right: 12px; }
       .toast-container > * { max-width: none; }
     }
+
+    /* ==========================================================================
+       18. LIVE GOVERNMENT DATA (database + data.gov.in)
+       ========================================================================== */
+    .gov-live-tag { display: inline-flex; align-items: center; gap: 7px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-border, var(--border)); padding: 4px 10px; border-radius: 99px; margin-bottom: 8px; }
+    .gov-live-tag i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 rgba(16,185,129,0.6); animation: govPulse 1.8s infinite; }
+    @keyframes govPulse { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.55); } 70% { box-shadow: 0 0 0 9px rgba(16,185,129,0); } 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); } }
+    .gov-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+    .gov-stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 14px; box-shadow: var(--shadow-sm); }
+    .gov-stat b { display: block; font-size: 1.3rem; color: var(--text); }
+    .gov-stat span { font-size: 0.76rem; color: var(--text-muted); }
+    .gov-chips { display: flex; gap: 8px; }
+    .gov-chip { border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); font: inherit; font-size: 0.84rem; font-weight: 600; padding: 8px 14px; border-radius: 99px; cursor: pointer; }
+    .gov-chip.active { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    .gov-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .gov-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 16px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 6px; }
+    .gov-item h4 { font-size: 0.95rem; line-height: 1.35; color: var(--text); }
+    .gov-item .gov-meta { font-size: 0.78rem; color: var(--text-muted); line-height: 1.45; }
+    .gov-item .gov-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .gov-tag { font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: var(--surface-muted); color: var(--text-muted); }
+    .gov-tag.p-entrepreneur { background: var(--primary-soft); color: var(--primary); }
+    .gov-tag.p-student { background: var(--accent-soft); color: var(--accent); }
+    .gov-empty { grid-column: 1 / -1; padding: 22px; text-align: center; color: var(--text-muted); background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--radius-md); font-size: 0.9rem; }
+    .gov-more { display: flex; justify-content: center; margin-top: 14px; }
+    @media (max-width: 900px) { .gov-list { grid-template-columns: 1fr; } .gov-stats { grid-template-columns: repeat(2, 1fr); } }
   </style>
 </head>
 <body>
@@ -2866,6 +2891,7 @@
           <button type="button" class="nav-link" data-nav="schemes-section">Schemes</button>
           <button type="button" class="nav-link" data-nav="open-ai">AI Assistant</button>
           <button type="button" class="nav-link" data-nav="profile-section">Profile</button>
+          <button type="button" class="nav-link" data-nav="govdata-section">Live Data</button>
         </nav>
 
         <div class="nav-actions">
@@ -3039,6 +3065,33 @@
         </div>
 
         <div id="schemesGrid" class="schemes-grid"></div>
+      </section>
+
+      <!-- Live government data (Neon database, synced daily from data.gov.in) -->
+      <section id="govdata-section" aria-labelledby="govHeading">
+        <div class="section-header">
+          <div>
+            <span class="gov-live-tag"><i></i> LIVE · data.gov.in</span>
+            <h2 id="govHeading">Latest Government Scheme Data</h2>
+            <p id="govSubtext">Scheme datasets published on the Open Government Data Platform India, stored in our database and refreshed every day.</p>
+          </div>
+        </div>
+        <div class="gov-stats" id="govStats"></div>
+        <div class="filter-bar gov-filter">
+          <div class="search-wrap">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="M21 21l-4.35-4.35"></path>
+            </svg>
+            <input type="search" id="govSearch" class="form-control" placeholder="Search government datasets, ministries, states...">
+          </div>
+          <div class="gov-chips" id="govChips" role="group" aria-label="Filter by portal">
+            <button type="button" class="gov-chip active" data-gov-portal="mine">For my portal</button>
+            <button type="button" class="gov-chip" data-gov-portal="">All</button>
+          </div>
+        </div>
+        <div id="govList" class="gov-list"></div>
+        <div class="gov-more"><button type="button" id="govMoreBtn" class="btn btn-outline btn-sm hidden">Load more</button></div>
       </section>
     </main>
 
@@ -4989,7 +5042,7 @@
           }).join("");
           return `<div class="lp-cov"><h4>${ROLES[r].icon} ${escapeHtml(ROLES[r].portal)} <b>${list.length}</b></h4><div class="chips">${chips}</div></div>`;
         }).join("") +
-          `<div class="lp-cov api"><h4>🔌 Live government data <b>${SCHEMES_DATA.length}+</b></h4><p>The matching engine is ready for official Government of India APIs, so more central and state schemes can be added automatically.</p><span class="soon">COMING NEXT</span></div>`;
+          `<div class="lp-cov api" id="lpApiCard"><h4>🔌 Live government data <b id="lpApiCount">${SCHEMES_DATA.length}+</b></h4><p id="lpApiText">Connecting to the SchemeSetu database, synced daily from the Open Government Data Platform (data.gov.in)…</p><span class="soon" id="lpApiBadge">CONNECTING</span></div>`;
 
         // Panel switching (landing is one full screen; no long scrolling)
         const panels = ["home", "features", "how", "try"];
@@ -5133,6 +5186,138 @@
         }
       }
 
+
+      /* ----------------------------------------------------------------------
+         17. DATABASE + LIVE GOVERNMENT DATA (Vercel API → Neon Postgres)
+         ---------------------------------------------------------------------- */
+      const API_BASE = "/api";
+      const apiGet = (path, ms = 6000) => {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), ms);
+        return fetch(API_BASE + path, { signal: ctrl.signal, headers: { Accept: "application/json" } })
+          .then((r) => (r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))))
+          .finally(() => clearTimeout(t));
+      };
+      const fmtDate = (iso) => {
+        if (!iso) return "—";
+        const d = new Date(iso);
+        return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+      };
+      const fmtNum = (n) => Number(n || 0).toLocaleString("en-IN");
+      const gov = { portal: "mine", q: "", offset: 0, limit: 10, total: 0, loaded: false, timer: null };
+      let dataSource = "built-in";
+
+      // Schemes come from the database when it is reachable; the built-in list is the offline fallback.
+      async function loadSchemesFromDatabase() {
+        try {
+          const res = await apiGet("/schemes", 4000);
+          if (!res || !res.ok || !Array.isArray(res.schemes) || !res.schemes.length) return;
+          const valid = res.schemes.filter((s) => s && s.id && s.role && s.rules && s.name);
+          if (!valid.length) return;
+          SCHEMES_DATA.splice(0, SCHEMES_DATA.length, ...valid);
+          dataSource = "database";
+          if (state.session && state.profile && !el.dashboardView.classList.contains("hidden")) syncDashboardUI();
+        } catch (_) { /* keep built-in data */ }
+      }
+
+      function govPortalParam() {
+        if (gov.portal !== "mine") return gov.portal;
+        return state.session ? state.session.role : "";
+      }
+
+      function renderGovStats(res) {
+        const box = document.getElementById("govStats");
+        if (!box) return;
+        const bp = res.byPortal || {};
+        const sync = res.lastSync;
+        box.innerHTML =
+          `<div class="gov-stat"><b>${fmtNum(res.all)}</b><span>Datasets in database</span></div>` +
+          `<div class="gov-stat"><b>${fmtNum(bp.entrepreneur)}</b><span>Business &amp; MSME</span></div>` +
+          `<div class="gov-stat"><b>${fmtNum(bp.student)}</b><span>Education &amp; students</span></div>` +
+          `<div class="gov-stat"><b>${sync ? fmtDate(sync.ran_at) : "—"}</b><span>Last daily sync</span></div>`;
+      }
+
+      function govItemHtml(it) {
+        const portalLabel = { entrepreneur: "🚀 Entrepreneur", student: "🎓 Student", citizen: "🏛️ Citizen" }[it.portal] || it.portal;
+        const org = it.orgs ? escapeHtml(it.orgs.split("; ").slice(-1)[0]) : "Government of India";
+        const sector = it.sectors ? `<span class="gov-tag">${escapeHtml(it.sectors.split("; ")[0])}</span>` : "";
+        const level = it.org_type ? `<span class="gov-tag">${escapeHtml(it.org_type)}</span>` : "";
+        return `<article class="gov-item">
+          <h4>${escapeHtml(it.title)}</h4>
+          <div class="gov-meta">${org} · Updated ${fmtDate(it.updated_at)}</div>
+          <div class="gov-tags"><span class="gov-tag p-${escapeHtml(it.portal)}">${portalLabel}</span>${level}${sector}</div>
+        </article>`;
+      }
+
+      async function loadGovData(append = false) {
+        const list = document.getElementById("govList");
+        const more = document.getElementById("govMoreBtn");
+        if (!list) return;
+        if (!append) { gov.offset = 0; list.innerHTML = `<div class="gov-empty">Loading live government data…</div>`; }
+        const params = new URLSearchParams({ limit: String(gov.limit), offset: String(gov.offset) });
+        const portal = govPortalParam();
+        if (portal) params.set("portal", portal);
+        if (gov.q) params.set("q", gov.q);
+        try {
+          const res = await apiGet("/govdata?" + params.toString());
+          if (!res.ok) throw new Error(res.error || "error");
+          renderGovStats(res);
+          gov.total = res.total;
+          const html = res.items.map(govItemHtml).join("");
+          if (append) list.insertAdjacentHTML("beforeend", html);
+          else list.innerHTML = html || `<div class="gov-empty">No matching government datasets yet. The database syncs with data.gov.in every day.</div>`;
+          gov.offset += res.items.length;
+          more.classList.toggle("hidden", gov.offset >= gov.total);
+          gov.loaded = true;
+        } catch (err) {
+          if (!append) list.innerHTML = `<div class="gov-empty">Live data is not reachable right now. The 21 verified schemes above still work offline.</div>`;
+          more.classList.add("hidden");
+        }
+      }
+
+      function initGovSection() {
+        const search = document.getElementById("govSearch");
+        if (!search) return;
+        search.addEventListener("input", () => {
+          clearTimeout(gov.timer);
+          gov.timer = setTimeout(() => { gov.q = search.value.trim(); loadGovData(false); }, 350);
+        });
+        document.querySelectorAll("[data-gov-portal]").forEach((b) => b.addEventListener("click", () => {
+          gov.portal = b.dataset.govPortal;
+          document.querySelectorAll("[data-gov-portal]").forEach((x) => x.classList.toggle("active", x === b));
+          loadGovData(false);
+        }));
+        document.getElementById("govMoreBtn").addEventListener("click", () => loadGovData(true));
+        // Load when the dashboard is shown (and again when the portal changes)
+        let lastRole = null;
+        const check = () => {
+          const visible = !el.dashboardView.classList.contains("hidden");
+          const role = state.session ? state.session.role : null;
+          if (visible && role !== lastRole) { lastRole = role; loadGovData(false); }
+          if (!visible) lastRole = null;
+        };
+        new MutationObserver(check).observe(el.dashboardView, { attributes: true, attributeFilter: ["class"] });
+        window.addEventListener("hashchange", () => setTimeout(check, 50));
+        check();
+      }
+
+      async function updateLandingApiCard() {
+        const count = document.getElementById("lpApiCount");
+        const text = document.getElementById("lpApiText");
+        const badge = document.getElementById("lpApiBadge");
+        if (!count) return;
+        try {
+          const res = await apiGet("/govdata?limit=1");
+          if (!res.ok) throw new Error();
+          count.textContent = fmtNum(res.all) + "+";
+          text.textContent = "Government scheme datasets stored in the SchemeSetu database and refreshed every day from data.gov.in" + (res.lastSync ? " (last sync " + fmtDate(res.lastSync.ran_at) + ")." : ".");
+          badge.textContent = "● LIVE";
+        } catch (_) {
+          text.textContent = "The matching engine is connected to a database that syncs scheme data daily from data.gov.in. Live data will appear here once the first sync finishes.";
+          badge.textContent = "SYNCING";
+        }
+      }
+
       /* ----------------------------------------------------------------------
          16. INITIALIZE APP
          ---------------------------------------------------------------------- */
@@ -5140,6 +5325,9 @@
       populateStatesDropdown();
       initLanding();
       renderRoute();
+      initGovSection();
+      loadSchemesFromDatabase();
+      updateLandingApiCard();
     })();
   </script>
 </body>
