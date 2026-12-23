@@ -4044,6 +4044,17 @@
           fillClass = "fill-partial";
         }
 
+        // A live data.gov.in record only proves a scheme exists — its full rules are not in the record.
+        // So records that are not aimed at the user's own portal stay "Partially Eligible" at most.
+        if (scheme.source === "api" && status === "Highly Eligible" && scheme.role !== profileRole) {
+          status = "Partially Eligible";
+          badgeClass = "match-partial";
+          fillClass = "fill-partial";
+          missedReasons.unshift(scheme.role === "citizen"
+            ? "it is a general welfare scheme, so check its exact criteria on the official portal"
+            : "it is mainly for " + role.plural.toLowerCase());
+        }
+
         let explanation;
         if (status === "Highly Eligible") {
           explanation = "Strong fit: " + (matchedReasons.slice(0, 3).join(", ") || "you meet every listed condition") + ".";
@@ -5086,13 +5097,13 @@
           if (countersDone) return;
           countersDone = true;
           document.querySelectorAll(".lp-trust-num[data-count]").forEach((node) => {
-            const end = Number(node.dataset.count);
+            const end = () => Number(node.dataset.count);
             const suffix = node.dataset.suffix || "";
-            if (reduceMotion) { node.textContent = end + suffix; return; }
+            if (reduceMotion) { node.textContent = end().toLocaleString("en-IN") + suffix; return; }
             const start = performance.now();
             const step = (t) => {
               const p = Math.min(1, (t - start) / 1200);
-              node.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))) + (p === 1 ? suffix : "");
+              node.textContent = Math.round(end() * (1 - Math.pow(1 - p, 3))).toLocaleString("en-IN") + (p === 1 ? suffix : "");
               if (p < 1) requestAnimationFrame(step);
             };
             requestAnimationFrame(step);
