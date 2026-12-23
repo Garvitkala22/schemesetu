@@ -2,7 +2,12 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="SchemeSetu">
   <title>SchemeSetu – Scheme Matching for Marginalized Entrepreneurs</title>
   <style>
     /* ==========================================================================
@@ -2428,6 +2433,97 @@
       .lp-view, .lp-view.active { transition: none; }
       .auth-mascot, .auth-hero-bg span { animation: none !important; }
     }
+
+    /* ==========================================================================
+       17. MOBILE APP LAYOUT (phones) — same colours & fonts, app-style UI
+       ========================================================================== */
+    .lp-dots i { display: none; font-style: normal; }
+    .m-tabbar { display: none; }
+    @media (max-width: 640px) {
+      html, body { overflow-x: hidden; }
+      /* Landing: compact top bar */
+      #landingView .lp-nav-inner, #landingView .lp-nav .lp-wrap { gap: 8px; }
+      .lp-nav-actions { gap: 6px; }
+      .lp-nav-actions .theme-label { display: none; }
+      .lp-nav-actions .theme-opt { padding: 5px 8px; }
+      .lp-nav-actions .lp-btn-sm { padding: 8px 12px; font-size: 0.82rem; }
+      .lp-brand span, .lp-brand { font-size: 1.05rem; }
+      /* Landing hero visuals: keep the report card, drop clipped decorations */
+      .lp-view .lp-stage { height: auto; padding: 8px 0 4px; }
+      .lp-float, .lp-ring, .lp-orbit, .lp-glow { display: none !important; }
+      .lp-report { position: relative !important; left: auto !important; top: auto !important; transform: none !important; margin: 0 auto; width: 100% !important; max-width: 360px; }
+      .lp-hero h1, .lp-view h1 { font-size: 2rem; }
+      .lp-cta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .lp-cta-row .lp-btn { justify-content: center; padding: 12px 10px; font-size: 0.9rem; }
+      .lp-trust { gap: 10px; }
+      .lp-view { padding: 20px 0 96px !important; }
+      /* Landing: dots become an app tab bar */
+      .lp-bottom { position: fixed !important; left: 0; right: 0; bottom: 0; z-index: 70; padding-bottom: env(safe-area-inset-bottom); }
+      .lp-bottom-inner { height: 62px; padding: 0 6px !important; }
+      .lp-dots { width: 100%; justify-content: space-around; gap: 0; }
+      .lp-dots button, .lp-dots button.active {
+        width: auto; height: auto; flex: 1; background: transparent; border-radius: 12px;
+        display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0;
+        color: var(--text-muted); font-size: 0.7rem; font-weight: 600;
+      }
+      .lp-dots i { display: block; }
+      .lp-dots .lp-tab-ic { font-size: 1.15rem; line-height: 1; filter: grayscale(1); opacity: 0.75; }
+      .lp-dots button.active { color: var(--primary, #1d4ed8); }
+      .lp-dots button.active .lp-tab-ic { filter: none; opacity: 1; }
+      /* Login page */
+      #authView .auth-shell { grid-template-columns: minmax(0, 1fr) !important; }
+      #authView .auth-hero, #authView .auth-panel { min-width: 0; max-width: 100vw; overflow: hidden; }
+      #authView .auth-hero { padding: 22px 18px 26px; }
+      #authView .auth-hero h2 { font-size: 1.45rem; }
+      #authView .auth-hero p { font-size: 0.9rem; }
+      .auth-mascot-wrap { gap: 10px; }
+      .auth-bubble { font-size: 0.82rem; max-width: calc(100vw - 140px); }
+      #authView .auth-panel { padding: 70px 12px 24px; }
+      #authView .auth-topbar { left: 12px; right: 12px; }
+      #authView .auth-topbar .theme-label { display: none; }
+      .auth-card { padding: 20px 16px; border-radius: 18px; }
+      .auth-card .form-control { font-size: 16px; } /* stops iOS zoom on focus */
+      /* Dashboard */
+      .dashboard-main.container, #dashboardView .container { padding-left: 14px; padding-right: 14px; }
+      .dashboard-main { gap: 22px; padding: 16px 0 calc(96px + env(safe-area-inset-bottom)); }
+      .welcome-banner { padding: 20px 18px; border-radius: 18px; }
+      .welcome-banner h1 { font-size: 1.5rem; }
+      .welcome-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+      .stat-box { min-width: 0; padding: 10px; text-align: center; }
+      .stat-box .stat-value { font-size: 1.4rem; }
+      .stat-box .stat-label { font-size: 0.7rem; }
+      .category-grid { gap: 10px; }
+      .category-card { padding: 14px; }
+      .filter-bar { flex-direction: column; align-items: stretch; }
+      .filter-bar > * { width: 100%; max-width: none; flex: none !important; }
+      .filter-bar select, .filter-bar input { width: 100%; }
+      #dashboardView input, #dashboardView select, #dashboardView textarea { font-size: 16px; }
+      .section-header h2 { font-size: 1.3rem; }
+      #logoutBtn { padding: 6px 10px; }
+      .mobile-menu-btn { display: none !important; }
+      .mobile-nav-drawer { display: none !important; }
+      /* App tab bar */
+      .m-tabbar {
+        display: grid; grid-template-columns: repeat(4, 1fr);
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
+        background: var(--navbar-bg, var(--surface)); backdrop-filter: blur(12px);
+        border-top: 1px solid var(--border);
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+        box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.08);
+      }
+      .m-tab {
+        border: none; background: transparent; cursor: pointer; border-radius: 12px;
+        display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0;
+        font: inherit; font-size: 0.7rem; font-weight: 600; color: var(--text-muted);
+      }
+      .m-tab span { font-size: 1.15rem; line-height: 1; filter: grayscale(1); opacity: 0.75; }
+      .m-tab.active { color: var(--primary, #1d4ed8); background: var(--surface-muted); }
+      .m-tab.active span { filter: none; opacity: 1; }
+      .chat-fab { display: none !important; }
+      .chat-panel { left: 8px; right: 8px !important; width: auto; max-width: none; bottom: calc(76px + env(safe-area-inset-bottom)) !important; height: auto; top: 70px; max-height: none; }
+      .toast-container { top: auto; bottom: calc(84px + env(safe-area-inset-bottom)); left: 12px; right: 12px; }
+      .toast-container > * { max-width: none; }
+    }
   </style>
 </head>
 <body>
@@ -2619,10 +2715,10 @@
     <div class="lp-bottom">
       <div class="lp-wrap lp-bottom-inner">
         <div class="lp-dots" role="tablist" aria-label="Sections">
-          <button type="button" class="active" data-panel="home" aria-label="Home"></button>
-          <button type="button" data-panel="features" aria-label="Features"></button>
-          <button type="button" data-panel="how" aria-label="How it works"></button>
-          <button type="button" data-panel="try" aria-label="Try a match"></button>
+          <button type="button" class="active" data-panel="home" aria-label="Home"><i class="lp-tab-ic">🏠</i><i class="lp-tab-lb">Home</i></button>
+          <button type="button" data-panel="features" aria-label="Features"><i class="lp-tab-ic">✨</i><i class="lp-tab-lb">Features</i></button>
+          <button type="button" data-panel="how" aria-label="How it works"><i class="lp-tab-ic">🧭</i><i class="lp-tab-lb">How</i></button>
+          <button type="button" data-panel="try" aria-label="Try a match"><i class="lp-tab-ic">🎯</i><i class="lp-tab-lb">Try</i></button>
         </div>
         <p>SchemeSetu – Scheme Matching for Marginalized Entrepreneurs · Always verify details on the official government portal.</p>
       </div>
@@ -2996,6 +3092,13 @@
     <!-- ======================================================================
          6. FLOATING AI ASSISTANT CHAT BOX
          ====================================================================== -->
+    <!-- Mobile app-style bottom tab bar -->
+    <nav class="m-tabbar" aria-label="Mobile navigation">
+      <button type="button" class="m-tab active" data-nav="dashboard-top"><span>🏠</span>Home</button>
+      <button type="button" class="m-tab" data-nav="schemes-section"><span>📋</span>Schemes</button>
+      <button type="button" class="m-tab" data-nav="open-ai"><span>🤖</span>Ask AI</button>
+      <button type="button" class="m-tab" data-nav="profile-section"><span>👤</span>Profile</button>
+    </nav>
     <button type="button" id="chatFab" class="chat-fab" aria-label="Open SchemeSetu AI Assistant">
       <span>🤖</span>
       <span>AI Assistant</span>
@@ -4573,13 +4676,14 @@
 
         if (target === "open-ai") {
           toggleChatPanel(true);
+          document.querySelectorAll(".m-tabbar .m-tab").forEach((b) => b.classList.toggle("active", b.dataset.nav === "open-ai"));
           return;
         }
         const section = document.getElementById(target);
         if (section) {
           section.scrollIntoView({ behavior: "smooth", block: "start" });
         }
-        document.querySelectorAll(".nav-links .nav-link").forEach((btn) => {
+        document.querySelectorAll(".nav-links .nav-link, .m-tabbar .m-tab").forEach((btn) => {
           btn.classList.toggle("active", btn.dataset.nav === target);
         });
       }
