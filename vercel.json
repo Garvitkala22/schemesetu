@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "api/*.js": { "maxDuration": 60, "includeFiles": "data/**" }
+  },
+  "crons": [
+    { "path": "/api/sync", "schedule": "30 0 * * *" }
+  ]
+}
