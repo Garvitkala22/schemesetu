@@ -1628,6 +1628,665 @@
         padding: 7px 10px;
       }
     }
+
+    /* ==========================================================================
+       15. LANDING PAGE (public front page before login)
+       ========================================================================== */
+    #authView.auth-screen {
+      display: block;
+      min-height: 100vh;
+      padding: 0;
+      position: relative;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 8% 6%, rgba(37, 99, 235, 0.16), transparent 34%),
+        radial-gradient(circle at 92% 30%, rgba(16, 185, 129, 0.14), transparent 36%),
+        radial-gradient(circle at 20% 78%, rgba(37, 99, 235, 0.10), transparent 40%),
+        var(--bg);
+    }
+    #lpParticles {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.7;
+    }
+    .lp-grid-bg {
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 56px 56px;
+      opacity: 0.35;
+      -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 0%, transparent 70%);
+      mask-image: radial-gradient(ellipse at 50% 30%, #000 0%, transparent 70%);
+    }
+    .lp-wrap {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ---------- Navbar ---------- */
+    .lp-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: var(--navbar-bg);
+      border-bottom: 1px solid var(--border);
+      transition: box-shadow 0.25s ease;
+    }
+    .lp-nav.scrolled { box-shadow: var(--shadow-md); }
+    .lp-nav-inner {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      height: 68px;
+    }
+    .lp-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+    }
+    .lp-links {
+      display: flex;
+      gap: 4px;
+      margin-left: auto;
+    }
+    .lp-link {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .lp-link:hover, .lp-link.active { color: var(--primary); background: var(--primary-soft); }
+    .lp-nav-actions { display: flex; align-items: center; gap: 10px; }
+    .lp-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 12px 20px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .lp-btn:hover { transform: translateY(-2px); }
+    .lp-btn-primary {
+      color: #fff;
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 45%, #059669 100%);
+      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.35);
+    }
+    .lp-btn-primary:hover { box-shadow: 0 16px 34px rgba(37, 99, 235, 0.45); }
+    .lp-btn-ghost {
+      color: var(--text);
+      background: var(--surface);
+      border-color: var(--border-strong);
+    }
+    .lp-btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
+    .lp-btn-sm { padding: 9px 16px; font-size: 0.88rem; border-radius: 10px; }
+
+    /* ---------- Hero ---------- */
+    .lp-hero { padding: 72px 0 56px; }
+    .lp-hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .lp-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+    }
+    .lp-eyebrow .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6);
+      animation: lpPulse 1.8s infinite;
+    }
+    @keyframes lpPulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+      70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .lp-hero h1 {
+      font-size: clamp(2.2rem, 4.6vw, 3.5rem);
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      margin: 20px 0 18px;
+      color: var(--text);
+    }
+    .lp-grad {
+      background: linear-gradient(120deg, #2563eb 0%, #3b82f6 35%, #10b981 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .lp-lead {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      max-width: 560px;
+      line-height: 1.65;
+    }
+    .lp-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .lp-trust {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 38px;
+      max-width: 560px;
+    }
+    .lp-trust-item {
+      padding: 14px 12px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .lp-trust-num {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+    .lp-trust-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+
+    /* ---------- Hero 3D stage ---------- */
+    .lp-stage {
+      position: relative;
+      height: 580px;
+      perspective: 1200px;
+    }
+    .lp-scene {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      transition: transform 0.25s ease-out;
+    }
+    .lp-orbit {
+      position: absolute;
+      left: 50%;
+      top: 95%;
+      width: 0;
+      height: 0;
+      transform-style: preserve-3d;
+      animation: lpSpin 26s linear infinite;
+    }
+    @keyframes lpSpin {
+      from { transform: rotateX(10deg) rotateY(0deg); }
+      to { transform: rotateX(10deg) rotateY(360deg); }
+    }
+    .lp-orbit-chip {
+      position: absolute;
+      left: -70px;
+      top: -18px;
+      width: 140px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, rgba(29, 78, 216, 0.92), rgba(5, 150, 105, 0.92));
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.3);
+      backface-visibility: hidden;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lp-ring {
+      position: absolute;
+      left: 50%;
+      top: 95%;
+      width: 440px;
+      height: 440px;
+      margin: -220px 0 0 -220px;
+      border-radius: 50%;
+      border: 1px dashed var(--primary-border);
+      transform: rotateX(72deg);
+      animation: lpRing 18s linear infinite;
+    }
+    .lp-ring.r2 { width: 330px; height: 330px; margin: -165px 0 0 -165px; border-color: var(--accent-border); animation-duration: 12s; animation-direction: reverse; }
+    @keyframes lpRing { to { transform: rotateX(72deg) rotateZ(360deg); } }
+    .lp-glow {
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      width: 360px;
+      height: 360px;
+      margin: -180px 0 0 -180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.35), rgba(16, 185, 129, 0.18) 45%, transparent 70%);
+      filter: blur(20px);
+      animation: lpBreathe 6s ease-in-out infinite;
+    }
+    @keyframes lpBreathe { 50% { transform: scale(1.12); opacity: 0.8; } }
+
+    .lp-report {
+      position: absolute;
+      left: 50%;
+      top: 47%;
+      width: 330px;
+      transform: translate(-50%, -50%) translateZ(60px);
+      padding: 20px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 30px 70px rgba(15, 23, 42, 0.28);
+      z-index: 3;
+    }
+    .lp-report-head { display: flex; align-items: center; gap: 14px; }
+    .lp-gauge { position: relative; width: 84px; height: 84px; flex-shrink: 0; }
+    .lp-gauge svg { transform: rotate(-90deg); }
+    .lp-gauge-val {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.25rem; color: var(--text);
+    }
+    .lp-report-title { font-weight: 800; color: var(--text); font-size: 1rem; }
+    .lp-report-sub { font-size: 0.8rem; color: var(--text-muted); }
+    .lp-status-pill {
+      display: inline-block; margin-top: 6px;
+      font-size: 0.72rem; font-weight: 700;
+      padding: 3px 9px; border-radius: 999px;
+      color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-border);
+    }
+    .lp-report-list { margin-top: 16px; display: grid; gap: 11px; }
+    .lp-mini-row { font-size: 0.8rem; color: var(--text); font-weight: 600; }
+    .lp-mini-row .top { display: flex; justify-content: space-between; margin-bottom: 5px; }
+    .lp-mini-row .top span:last-child { color: var(--text-muted); }
+    .lp-bar { height: 7px; border-radius: 99px; background: var(--track-bg); overflow: hidden; }
+    .lp-bar i {
+      display: block; height: 100%; width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #2563eb, #10b981);
+      transition: width 1.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .lp-float {
+      position: absolute;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      animation: lpBob 5s ease-in-out infinite;
+    }
+    .lp-float small { display: block; font-weight: 500; color: var(--text-muted); font-size: 0.72rem; }
+    .lp-float .ico {
+      width: 34px; height: 34px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--primary-soft); font-size: 1.05rem;
+    }
+    .lp-float.f1 { left: -10px; top: 10px; transform: translateZ(110px); }
+    .lp-float.f2 { right: -10px; top: 30px; animation-delay: -1.6s; transform: translateZ(140px); }
+    .lp-float.f3 { left: -10px; top: 440px; animation-delay: -3s; transform: translateZ(90px); }
+    .lp-float.f2 .ico { background: var(--accent-soft); }
+    @keyframes lpBob { 50% { translate: 0 -12px; } }
+
+    /* ---------- Marquee ---------- */
+    .lp-marquee {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      overflow: hidden;
+      padding: 14px 0;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    }
+    .lp-marquee-track {
+      display: flex;
+      gap: 14px;
+      width: max-content;
+      animation: lpMarquee 60s linear infinite;
+    }
+    .lp-marquee:hover .lp-marquee-track { animation-play-state: paused; }
+    @keyframes lpMarquee { to { transform: translateX(-50%); } }
+    .lp-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    /* ---------- Sections ---------- */
+    .lp-section { padding: 92px 0; position: relative; z-index: 1; }
+    .lp-section.alt { background: var(--surface-muted); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .lp-head { text-align: center; max-width: 700px; margin: 0 auto 48px; }
+    .lp-kicker {
+      font-size: 0.8rem; font-weight: 800; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--primary);
+    }
+    .lp-head h2 {
+      font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin: 10px 0 12px;
+      color: var(--text);
+    }
+    .lp-head p { color: var(--text-muted); font-size: 1.02rem; }
+
+    /* feature cards */
+    .lp-features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .lp-card {
+      position: relative;
+      padding: 28px 24px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease-out, box-shadow 0.25s ease, border-color 0.25s ease;
+      overflow: hidden;
+    }
+    .lp-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(37, 99, 235, 0.12), transparent 45%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+    .lp-card:hover { box-shadow: var(--shadow-lg); border-color: var(--primary-border); }
+    .lp-card:hover::before { opacity: 1; }
+    .lp-card-ico {
+      width: 52px; height: 52px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      background: linear-gradient(135deg, var(--primary-soft), var(--accent-soft));
+      border: 1px solid var(--primary-border);
+      margin-bottom: 18px;
+      transform: translateZ(30px);
+    }
+    .lp-card h3 { font-size: 1.12rem; margin-bottom: 8px; color: var(--text); transform: translateZ(20px); }
+    .lp-card p { font-size: 0.93rem; color: var(--text-muted); line-height: 1.6; }
+
+    /* how it works */
+    .lp-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; position: relative; }
+    .lp-steps-line {
+      position: absolute;
+      top: 34px; left: 12%; right: 12%;
+      height: 3px;
+      background: var(--track-bg);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .lp-steps-line i {
+      display: block; height: 100%; width: 0;
+      background: linear-gradient(90deg, #2563eb, #10b981);
+      transition: width 1.6s ease;
+    }
+    .lp-steps.in .lp-steps-line i { width: 100%; }
+    .lp-step { text-align: center; position: relative; padding: 0 8px; }
+    .lp-step-num {
+      width: 70px; height: 70px; margin: 0 auto 18px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem;
+      background: var(--surface);
+      border: 2px solid var(--primary-border);
+      box-shadow: var(--shadow-md);
+      position: relative;
+    }
+    .lp-step-num b {
+      position: absolute; top: -6px; right: -6px;
+      width: 26px; height: 26px; border-radius: 50%;
+      font-size: 0.78rem; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #2563eb, #10b981);
+    }
+    .lp-step h3 { font-size: 1.05rem; margin-bottom: 6px; color: var(--text); }
+    .lp-step p { font-size: 0.9rem; color: var(--text-muted); }
+
+    /* quick match */
+    .lp-try {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .lp-panel {
+      padding: 24px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+    }
+    .lp-seg {
+      display: grid; grid-template-columns: 1fr 1fr;
+      padding: 4px; gap: 4px;
+      border-radius: 12px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .lp-seg button {
+      border: none; background: transparent; cursor: pointer;
+      padding: 10px; border-radius: 9px;
+      font-weight: 700; font-size: 0.9rem; color: var(--text-muted);
+      transition: all 0.18s ease;
+    }
+    .lp-seg button.active { background: var(--surface); color: var(--primary); box-shadow: var(--shadow-sm); }
+    .lp-field { margin-bottom: 16px; }
+    .lp-field label {
+      display: flex; justify-content: space-between;
+      font-size: 0.85rem; font-weight: 700; color: var(--text); margin-bottom: 8px;
+    }
+    .lp-field label output { color: var(--primary); }
+    .lp-field input[type="range"] { width: 100%; accent-color: #2563eb; }
+    .lp-field select {
+      width: 100%; padding: 10px 12px;
+      border-radius: 10px; border: 1px solid var(--border-strong);
+      background: var(--surface); color: var(--text); font-size: 0.9rem;
+    }
+    .lp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .lp-results-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 14px;
+    }
+    .lp-results-head h3 { font-size: 1.1rem; color: var(--text); }
+    .lp-summary { display: flex; gap: 8px; flex-wrap: wrap; }
+    .lp-summary span {
+      font-size: 0.78rem; font-weight: 700;
+      padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted); color: var(--text-muted);
+    }
+    .lp-summary span.hi { color: var(--accent); background: var(--accent-soft); border-color: var(--accent-border); }
+    .lp-summary span.pa { color: var(--warning); background: var(--warning-bg); border-color: var(--warning-border); }
+    .lp-results { display: grid; gap: 12px; }
+    .lp-result {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      gap: 16px;
+      align-items: center;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      animation: lpRise 0.45s ease both;
+    }
+    @keyframes lpRise { from { opacity: 0; transform: translateY(10px); } }
+    .lp-ring-sm { position: relative; width: 64px; height: 64px; }
+    .lp-ring-sm svg { transform: rotate(-90deg); }
+    .lp-ring-sm span {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.92rem; color: var(--text);
+    }
+    .lp-result h4 { font-size: 0.97rem; color: var(--text); margin-bottom: 3px; }
+    .lp-result .meta { font-size: 0.8rem; color: var(--text-muted); }
+    .lp-result .why { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+    .lp-st { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-left: 6px; white-space: nowrap; }
+    .lp-st.high { color: var(--accent); background: var(--accent-soft); }
+    .lp-st.partial { color: var(--warning); background: var(--warning-bg); }
+    .lp-st.low { color: var(--danger); background: var(--danger-bg); }
+    .lp-try-cta {
+      margin-top: 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 16px 18px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary-soft), var(--accent-soft));
+      border: 1px solid var(--primary-border);
+      font-size: 0.92rem; color: var(--text); font-weight: 600;
+    }
+
+    /* scheme explorer */
+    .lp-tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 28px; flex-wrap: wrap; }
+    .lp-tab {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-weight: 700; font-size: 0.92rem;
+      padding: 10px 18px; border-radius: 999px; cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .lp-tab.active {
+      color: #fff; border-color: transparent;
+      background: linear-gradient(135deg, #1d4ed8, #059669);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+    }
+    .lp-schemes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .lp-scheme {
+      display: flex; flex-direction: column;
+      padding: 20px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease-out, box-shadow 0.25s ease, border-color 0.25s ease;
+      animation: lpRise 0.45s ease both;
+    }
+    .lp-scheme:hover { box-shadow: var(--shadow-lg); border-color: var(--primary-border); }
+    .lp-scheme .type {
+      align-self: flex-start;
+      font-size: 0.72rem; font-weight: 700;
+      padding: 3px 10px; border-radius: 999px;
+      color: var(--primary); background: var(--primary-soft); border: 1px solid var(--primary-border);
+    }
+    .lp-scheme h4 { margin: 12px 0 8px; font-size: 1rem; color: var(--text); line-height: 1.35; }
+    .lp-scheme p { font-size: 0.86rem; color: var(--text-muted); line-height: 1.55; flex: 1; }
+    .lp-scheme .facts {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px;
+      padding-top: 12px; border-top: 1px dashed var(--border-strong);
+    }
+    .lp-scheme .facts span { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
+
+    /* get started */
+    .lp-start { padding: 92px 0 100px; position: relative; z-index: 1; }
+    #authView .auth-shell {
+      max-width: 1000px;
+      margin: 0 auto;
+      position: relative;
+      transform-style: preserve-3d;
+    }
+    #authView .auth-hero h2 {
+      font-size: 1.85rem;
+      line-height: 1.2;
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+
+    /* footer */
+    .lp-footer {
+      position: relative; z-index: 1;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 34px 0;
+    }
+    .lp-footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    .lp-footer p { font-size: 0.85rem; color: var(--text-muted); max-width: 620px; }
+    .lp-footer-links { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* reveal on scroll */
+    .lp-reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .lp-reveal.in { opacity: 1; transform: none; }
+    .lp-reveal.d1 { transition-delay: 0.08s; }
+    .lp-reveal.d2 { transition-delay: 0.16s; }
+    .lp-reveal.d3 { transition-delay: 0.24s; }
+
+    @media (max-width: 1024px) {
+      .lp-hero-grid { grid-template-columns: 1fr; }
+      .lp-stage { height: 460px; max-width: 560px; margin: 0 auto; width: 100%; }
+      .lp-features, .lp-schemes { grid-template-columns: repeat(2, 1fr); }
+      .lp-try { grid-template-columns: 1fr; }
+      .lp-links { display: none; }
+      .lp-nav-actions { margin-left: auto; }
+    }
+    @media (max-width: 640px) {
+      .lp-wrap { padding: 0 16px; }
+      .lp-hero { padding: 40px 0 36px; }
+      .lp-trust { grid-template-columns: repeat(2, 1fr); }
+      .lp-features, .lp-schemes, .lp-steps { grid-template-columns: 1fr; }
+      .lp-steps-line { display: none; }
+      .lp-stage { height: 420px; }
+      .lp-report { width: 280px; padding: 16px; }
+      .lp-ring { width: 320px; height: 320px; margin: -160px 0 0 -160px; }
+      .lp-ring.r2 { width: 240px; height: 240px; margin: -120px 0 0 -120px; }
+      .lp-float.f2 { display: none; }
+      .lp-float { font-size: 0.75rem; padding: 8px 10px; }
+      .lp-section, .lp-start { padding: 64px 0; }
+      .lp-hide-sm { display: none; }
+      .lp-nav-login { padding: 8px 12px; }
+      .lp-two { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lp-orbit, .lp-ring, .lp-glow, .lp-float, .lp-marquee-track, .lp-eyebrow .dot { animation: none !important; }
+      .lp-reveal { opacity: 1; transform: none; transition: none; }
+    }
   </style>
 </head>
 <body>
@@ -1641,18 +2300,209 @@
        Each portal has its own accounts, dashboard, schemes and saved data.
        ======================================================================== -->
   <section id="authView" class="auth-screen">
-    <!-- Top-right Visual Theme Switcher -->
-    <div class="auth-topbar">
-      <div class="theme-switch" role="group" aria-label="Color theme switcher">
-        <button type="button" class="theme-opt active" data-theme-set="light" aria-pressed="true">
-          <span>☀️</span><span class="theme-label">Light</span>
-        </button>
-        <button type="button" class="theme-opt" data-theme-set="dark" aria-pressed="false">
-          <span>🌙</span><span class="theme-label">Dark</span>
-        </button>
-      </div>
-    </div>
+    <canvas id="lpParticles" aria-hidden="true"></canvas>
+    <div class="lp-grid-bg" aria-hidden="true"></div>
 
+    <!-- Landing navbar -->
+    <nav class="lp-nav" id="lpNav" aria-label="Main">
+      <div class="lp-wrap lp-nav-inner">
+        <button type="button" class="lp-brand" data-scroll="lpTop" aria-label="SchemeSetu home">
+          <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <defs><linearGradient id="lpLogoG" x1="0" y1="0" x2="36" y2="36"><stop offset="0" stop-color="#1d4ed8"/><stop offset="1" stop-color="#059669"/></linearGradient></defs>
+            <rect width="36" height="36" rx="10" fill="url(#lpLogoG)"/>
+            <path d="M18 6L28 10.5V17.5C28 23.6 23.7 28.8 18 30.5C12.3 28.8 8 23.6 8 17.5V10.5L18 6Z" stroke="#FFFFFF" stroke-width="2.2" fill="rgba(255,255,255,0.15)"/>
+            <path d="M13.5 18.2L16.6 21.3L23 14.8" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>SchemeSetu</span>
+        </button>
+        <div class="lp-links">
+          <button type="button" class="lp-link" data-scroll="lpFeatures">Features</button>
+          <button type="button" class="lp-link" data-scroll="lpHow">How it works</button>
+          <button type="button" class="lp-link" data-scroll="lpTry">Try a match</button>
+          <button type="button" class="lp-link" data-scroll="lpSchemes">Schemes</button>
+          <button type="button" class="lp-link" data-scroll="lpStart">Portals</button>
+        </div>
+        <div class="lp-nav-actions">
+          <div class="theme-switch" role="group" aria-label="Color theme switcher">
+            <button type="button" class="theme-opt active" data-theme-set="light" aria-pressed="true">
+              <span>☀️</span><span class="theme-label">Light</span>
+            </button>
+            <button type="button" class="theme-opt" data-theme-set="dark" aria-pressed="false">
+              <span>🌙</span><span class="theme-label">Dark</span>
+            </button>
+          </div>
+          <button type="button" class="lp-btn lp-btn-primary lp-btn-sm lp-nav-login" data-scroll="lpStart">Log in<span class="lp-hide-sm">&nbsp;/ Sign up</span></button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="lp-hero" id="lpTop">
+      <div class="lp-wrap lp-hero-grid">
+        <div>
+          <span class="lp-eyebrow lp-reveal"><span class="dot"></span> Built for Indian entrepreneurs &amp; students</span>
+          <h1 class="lp-reveal d1">Every government scheme you qualify for — <span class="lp-grad">matched in seconds.</span></h1>
+          <p class="lp-lead lp-reveal d2">SchemeSetu bridges you to loans, subsidies, credit guarantees, scholarships and internships. Fill one profile and get an explainable match score for every scheme, with the documents you need and a direct link to apply.</p>
+          <div class="lp-cta-row lp-reveal d3">
+            <button type="button" class="lp-btn lp-btn-primary lp-go" data-role="entrepreneur">🚀 I'm an Entrepreneur</button>
+            <button type="button" class="lp-btn lp-btn-ghost lp-go" data-role="student">🎓 I'm a Student</button>
+          </div>
+          <div class="lp-trust lp-reveal d3">
+            <div class="lp-trust-item"><div class="lp-trust-num" data-count="21">0</div><div class="lp-trust-label">Verified schemes</div></div>
+            <div class="lp-trust-item"><div class="lp-trust-num" data-count="2">0</div><div class="lp-trust-label">Dedicated portals</div></div>
+            <div class="lp-trust-item"><div class="lp-trust-num" data-count="100" data-suffix="">0</div><div class="lp-trust-label">Point match score</div></div>
+            <div class="lp-trust-item"><div class="lp-trust-num">₹0</div><div class="lp-trust-label">Always free</div></div>
+          </div>
+        </div>
+
+        <div class="lp-stage" id="lpStage" aria-hidden="true">
+          <div class="lp-scene" id="lpScene">
+            <div class="lp-glow"></div>
+            <div class="lp-ring"></div>
+            <div class="lp-ring r2"></div>
+            <div class="lp-orbit" id="lpOrbit"></div>
+            <div class="lp-report">
+              <div class="lp-report-head">
+                <div class="lp-gauge">
+                  <svg width="84" height="84" viewBox="0 0 84 84">
+                    <defs><linearGradient id="lpGaugeG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#10b981"/></linearGradient></defs>
+                    <circle cx="42" cy="42" r="35" fill="none" stroke="var(--track-bg)" stroke-width="8"/>
+                    <circle id="lpGaugeArc" cx="42" cy="42" r="35" fill="none" stroke="url(#lpGaugeG)" stroke-width="8" stroke-linecap="round" stroke-dasharray="219.9" stroke-dashoffset="219.9" style="transition: stroke-dashoffset 1.6s cubic-bezier(.2,.8,.2,1)"/>
+                  </svg>
+                  <div class="lp-gauge-val" id="lpGaugeVal">0%</div>
+                </div>
+                <div>
+                  <div class="lp-report-title">Your Match Report</div>
+                  <div class="lp-report-sub">Sample profile: age 26, MSME, OBC, ₹4.5 L income</div>
+                  <span class="lp-status-pill">✓ Highly Eligible</span>
+                </div>
+              </div>
+              <div class="lp-report-list" id="lpReportList"></div>
+                        </div>
+            <div class="lp-float f1"><span class="ico">🏦</span><div>Loans up to ₹20 L<small>Collateral-free MUDRA</small></div></div>
+            <div class="lp-float f2"><span class="ico">📄</span><div>Documents ready<small>5 of 5 checked</small></div></div>
+            <div class="lp-float f3"><span class="ico">🎓</span><div>Scholarships<small>NSP · AICTE Pragati</small></div></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Scheme ticker -->
+    <div class="lp-marquee" aria-label="Schemes covered"><div class="lp-marquee-track" id="lpMarquee"></div></div>
+
+    <!-- Features -->
+    <section class="lp-section" id="lpFeatures">
+      <div class="lp-wrap">
+        <div class="lp-head lp-reveal">
+          <div class="lp-kicker">Why SchemeSetu</div>
+          <h2>One profile. Every scheme. <span class="lp-grad">Zero guesswork.</span></h2>
+          <p>Government schemes are scattered across dozens of portals. SchemeSetu brings them together and tells you exactly where you stand.</p>
+        </div>
+        <div class="lp-features">
+          <div class="lp-card lp-tilt lp-reveal"><div class="lp-card-ico">🎯</div><h3>Smart match score</h3><p>Every scheme gets a 0–100 score from portal fit, age, income, gender and social category.</p></div>
+          <div class="lp-card lp-tilt lp-reveal d1"><div class="lp-card-ico">🧭</div><h3>Two dedicated portals</h3><p>Separate sign-up, login and dashboard for entrepreneurs and students, each with its own schemes.</p></div>
+          <div class="lp-card lp-tilt lp-reveal d2"><div class="lp-card-ico">💡</div><h3>Explainable results</h3><p>See exactly which rules you meet and which you miss, so you know what would change the result.</p></div>
+          <div class="lp-card lp-tilt lp-reveal"><div class="lp-card-ico">📄</div><h3>Document checklist</h3><p>Every scheme lists the documents you need, so you are ready before you open the application.</p></div>
+          <div class="lp-card lp-tilt lp-reveal d1"><div class="lp-card-ico">🔖</div><h3>Save &amp; compare</h3><p>Bookmark schemes, filter by type or eligibility, and come back to your shortlist any time.</p></div>
+          <div class="lp-card lp-tilt lp-reveal d2"><div class="lp-card-ico">🤖</div><h3>AI Assistant</h3><p>Ask about your top matches, required documents or how to apply, and get answers from verified data.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="lp-section alt" id="lpHow">
+      <div class="lp-wrap">
+        <div class="lp-head lp-reveal">
+          <div class="lp-kicker">How it works</div>
+          <h2>From sign-up to application in <span class="lp-grad">four steps</span></h2>
+          <p>No paperwork, no agents, no fees. Just your details and a clear answer.</p>
+        </div>
+        <div class="lp-steps" id="lpSteps">
+          <div class="lp-steps-line"><i></i></div>
+          <div class="lp-step lp-reveal"><div class="lp-step-num">🔐<b>1</b></div><h3>Choose your portal</h3><p>Sign up as an Entrepreneur or a Student.</p></div>
+          <div class="lp-step lp-reveal d1"><div class="lp-step-num">📝<b>2</b></div><h3>Fill one profile</h3><p>Age, income, category, state and your business type or education level.</p></div>
+          <div class="lp-step lp-reveal d2"><div class="lp-step-num">📊<b>3</b></div><h3>Get your match %</h3><p>All 21 schemes ranked instantly, with reasons for every score.</p></div>
+          <div class="lp-step lp-reveal d3"><div class="lp-step-num">🚀<b>4</b></div><h3>Apply online</h3><p>Check the documents and open the official government portal.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Try a quick match -->
+    <section class="lp-section" id="lpTry">
+      <div class="lp-wrap">
+        <div class="lp-head lp-reveal">
+          <div class="lp-kicker">Live demo</div>
+          <h2>Try a quick match — <span class="lp-grad">no login needed</span></h2>
+          <p>Move the sliders and watch the same engine used in the dashboard rank the schemes for you.</p>
+        </div>
+        <div class="lp-try">
+          <div class="lp-panel lp-reveal">
+            <div class="lp-seg" role="group" aria-label="Portal for quick match">
+              <button type="button" class="active" data-qm-role="entrepreneur">🚀 Entrepreneur</button>
+              <button type="button" data-qm-role="student">🎓 Student</button>
+            </div>
+            <div class="lp-field">
+              <label for="qmAge">Age <output id="qmAgeOut">26</output></label>
+              <input type="range" id="qmAge" min="12" max="70" value="26">
+            </div>
+            <div class="lp-field">
+              <label for="qmIncome">Annual family income <output id="qmIncomeOut">₹4.5 L</output></label>
+              <input type="range" id="qmIncome" min="0" max="3000000" step="50000" value="450000">
+            </div>
+            <div class="lp-two">
+              <div class="lp-field">
+                <label for="qmGender">Gender</label>
+                <select id="qmGender"><option>Male</option><option>Female</option><option>Other</option></select>
+              </div>
+              <div class="lp-field">
+                <label for="qmCategory">Category</label>
+                <select id="qmCategory"><option>General</option><option selected>OBC</option><option>SC</option><option>ST</option></select>
+              </div>
+            </div>
+            <div class="lp-field">
+              <label for="qmField" id="qmFieldLabel">Business type</label>
+              <select id="qmField"></select>
+            </div>
+          </div>
+          <div class="lp-reveal d1">
+            <div class="lp-results-head">
+              <h3>Your top matches</h3>
+              <div class="lp-summary" id="qmSummary"></div>
+            </div>
+            <div class="lp-results" id="qmResults"></div>
+            <div class="lp-try-cta">
+              <span>Create a free account to see all 21 schemes, documents and apply links.</span>
+              <button type="button" class="lp-btn lp-btn-primary lp-btn-sm" id="qmGo">Save my matches →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scheme explorer -->
+    <section class="lp-section alt" id="lpSchemes">
+      <div class="lp-wrap">
+        <div class="lp-head lp-reveal">
+          <div class="lp-kicker">Scheme library</div>
+          <h2>21 verified central government schemes</h2>
+          <p>Every scheme links to its official government page. Always verify details there before applying.</p>
+        </div>
+        <div class="lp-tabs" role="tablist" aria-label="Scheme portal">
+          <button type="button" class="lp-tab active" data-lp-tab="entrepreneur">🚀 Entrepreneur · 11</button>
+          <button type="button" class="lp-tab" data-lp-tab="student">🎓 Student · 10</button>
+        </div>
+        <div class="lp-schemes" id="lpSchemeGrid"></div>
+      </div>
+    </section>
+
+    <!-- Get started: portals + login / sign-up -->
+    <section class="lp-start" id="lpStart">
+      <div class="lp-wrap">
+        <div class="lp-head lp-reveal">
+          <div class="lp-kicker">Get started</div>
+          <h2>Choose your portal &amp; <span class="lp-grad">log in or sign up</span></h2>
+          <p>Each portal keeps its own account, profile and saved schemes. Try the demo account to explore instantly.</p>
+        </div>
     <div class="auth-shell">
       <!-- Left Info Panel (changes per portal) -->
       <div class="auth-hero">
@@ -1666,7 +2516,7 @@
             <span>SchemeSetu</span>
             <span id="heroBadge" class="brand-badge">Entrepreneur Portal</span>
           </div>
-          <h1 id="heroTitle" style="margin-top: 24px;">Unlock Startup Funding &amp; Government Schemes</h1>
+          <h2 id="heroTitle" style="margin-top: 24px;">Unlock Startup Funding &amp; Government Schemes</h2>
           <p id="heroText">Built for Indian entrepreneurs, MSMEs, and citizens.</p>
           <ul id="heroHighlights" class="auth-highlights"></ul>
 
@@ -1749,6 +2599,19 @@
         </p>
       </div>
     </div>
+      </div>
+    </section>
+
+    <footer class="lp-footer">
+      <div class="lp-wrap lp-footer-inner">
+        <p><strong>SchemeSetu</strong> – Scheme Matching for Marginalized Entrepreneurs · Entrepreneur &amp; Citizen Scheme Discovery Platform. Scheme details are for guidance only; always verify on the official government portal before applying.</p>
+        <div class="lp-footer-links">
+          <button type="button" class="lp-link" data-scroll="lpFeatures">Features</button>
+          <button type="button" class="lp-link" data-scroll="lpTry">Try a match</button>
+          <button type="button" class="lp-link" data-scroll="lpStart">Log in</button>
+        </div>
+      </div>
+    </footer>
   </section>
 
   <!-- ========================================================================
@@ -3080,6 +3943,7 @@
         if (state.session && (!route.role || route.role === state.session.role)) {
           if (!state.profile) loadUserData();
           setHash("#/" + state.session.role + "/dashboard");
+          if (!el.authView.classList.contains("hidden")) window.scrollTo(0, 0);
           el.authView.classList.add("hidden");
           el.dashboardView.classList.remove("hidden");
           document.title = "SchemeSetu — " + ROLES[state.session.role].portal + " Dashboard";
@@ -3720,11 +4584,277 @@
       // Back / forward & manual URL changes
       window.addEventListener("hashchange", renderRoute);
 
+
+      /* ----------------------------------------------------------------------
+         15. LANDING PAGE (hero 3D scene, live quick match, scheme explorer)
+         ---------------------------------------------------------------------- */
+      function initLanding() {
+        const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const $id = (id) => document.getElementById(id);
+        const shortName = (name) => {
+          let n = name.replace(/\s*\(.*?\)\s*/g, " ").replace(/\s+/g, " ").trim();
+          if (n.length > 40 && n.indexOf(" for ") > 0) n = n.split(" for ")[0];
+          return n;
+        };
+        const ringSvg = (pct, size, stroke) => {
+          const r = (size - stroke) / 2;
+          const c = 2 * Math.PI * r;
+          const color = pct >= 80 ? "#10b981" : pct >= 50 ? "#f59e0b" : "#ef4444";
+          return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--track-bg)" stroke-width="${stroke}"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - pct / 100)).toFixed(1)}"/></svg>`;
+        };
+        const statusClass = (s) => (s === "Highly Eligible" ? "high" : s === "Partially Eligible" ? "partial" : "low");
+
+        // Smooth scroll buttons (no hash change, so routing is untouched)
+        const scrollToId = (id) => {
+          const target = $id(id);
+          if (target) target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+        };
+        document.querySelectorAll("#authView [data-scroll]").forEach((btn) => {
+          btn.addEventListener("click", () => scrollToId(btn.dataset.scroll));
+        });
+        document.querySelectorAll("#authView .lp-go").forEach((btn) => {
+          btn.addEventListener("click", () => setTimeout(() => scrollToId("lpStart"), 30));
+        });
+
+        // Navbar shadow + active link
+        const nav = $id("lpNav");
+        const sections = ["lpFeatures", "lpHow", "lpTry", "lpSchemes", "lpStart"];
+        window.addEventListener("scroll", () => {
+          if (el.authView.classList.contains("hidden")) return;
+          nav.classList.toggle("scrolled", window.scrollY > 8);
+          let current = "";
+          sections.forEach((id) => {
+            const s = $id(id);
+            if (s && s.getBoundingClientRect().top < 140) current = id;
+          });
+          document.querySelectorAll(".lp-link").forEach((l) => l.classList.toggle("active", l.dataset.scroll === current));
+        }, { passive: true });
+
+        // Scheme ticker + 3D orbit chips
+        const names = SCHEMES_DATA.map((s) => (ROLES[s.role].icon + " " + shortName(s.name)));
+        $id("lpMarquee").innerHTML = names.concat(names)
+          .map((n) => `<span class="lp-tag">${escapeHtml(n)}</span>`).join("");
+        const orbitNames = ["MUDRA", "PMEGP", "Stand-Up India", "CGTMSE", "PM SVANidhi", "Seed Fund", "NSP", "AICTE Pragati", "PM YASASVI", "PM Internship"];
+        const radius = window.innerWidth < 640 ? 140 : 230;
+        $id("lpOrbit").innerHTML = orbitNames.map((n, i) => {
+          const angle = (360 / orbitNames.length) * i;
+          return `<div class="lp-orbit-chip" style="transform: rotateY(${angle}deg) translateZ(${radius}px)">${escapeHtml(n)}</div>`;
+        }).join("");
+
+        // Hero match report: real scores from the matching engine for a sample profile
+        const sample = { age: 26, income: 450000, gender: "Male", category: "OBC", occupation: ROLES.entrepreneur.occupation, extra: { bizType: "msme" } };
+        const sampleTop = roleSchemes("entrepreneur")
+          .map((s) => ({ s, r: evaluateScheme(s, sample) }))
+          .sort((a, b) => b.r.score - a.r.score)
+          .slice(0, 4);
+        $id("lpReportList").innerHTML = sampleTop.map(({ s, r }) =>
+          `<div class="lp-mini-row"><div class="top"><span>${escapeHtml(shortName(s.name).slice(0, 30))}</span><span>${r.score}%</span></div><div class="lp-bar"><i data-w="${r.score}"></i></div></div>`
+        ).join("");
+        const topScore = sampleTop.length ? sampleTop[0].r.score : 0;
+        const animateReport = () => {
+          const arc = $id("lpGaugeArc");
+          arc.style.strokeDashoffset = (219.9 * (1 - topScore / 100)).toFixed(1);
+          let v = 0;
+          const tick = () => {
+            v = Math.min(topScore, v + 3);
+            $id("lpGaugeVal").textContent = v + "%";
+            if (v < topScore) requestAnimationFrame(tick);
+          };
+          tick();
+          document.querySelectorAll("#lpReportList .lp-bar i").forEach((b, i) => {
+            setTimeout(() => { b.style.width = b.dataset.w + "%"; }, 250 + i * 160);
+          });
+        };
+        setTimeout(animateReport, 400);
+
+        // Mouse parallax on the 3D hero scene
+        const stage = $id("lpStage");
+        const scene = $id("lpScene");
+        if (!reduceMotion && stage) {
+          stage.addEventListener("mousemove", (e) => {
+            const r = stage.getBoundingClientRect();
+            const x = (e.clientX - r.left) / r.width - 0.5;
+            const y = (e.clientY - r.top) / r.height - 0.5;
+            scene.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 12}deg)`;
+          });
+          stage.addEventListener("mouseleave", () => { scene.style.transform = ""; });
+        }
+
+        // 3D tilt + spotlight on cards
+        const bindTilt = (card, max) => {
+          if (reduceMotion) return;
+          card.addEventListener("mousemove", (e) => {
+            const r = card.getBoundingClientRect();
+            const x = (e.clientX - r.left) / r.width;
+            const y = (e.clientY - r.top) / r.height;
+            card.style.transform = `perspective(800px) rotateY(${(x - 0.5) * max}deg) rotateX(${(0.5 - y) * max}deg) translateY(-4px)`;
+            card.style.setProperty("--mx", (x * 100) + "%");
+            card.style.setProperty("--my", (y * 100) + "%");
+          });
+          card.addEventListener("mouseleave", () => { card.style.transform = ""; });
+        };
+        document.querySelectorAll(".lp-tilt").forEach((c) => bindTilt(c, 12));
+        const shell = document.querySelector("#authView .auth-shell");
+        if (shell) bindTilt(shell, 3);
+
+        // Reveal on scroll + counters + steps line
+        const counters = document.querySelectorAll(".lp-trust-num[data-count]");
+        const runCounter = (node) => {
+          const end = Number(node.dataset.count);
+          const start = performance.now();
+          const step = (t) => {
+            const p = Math.min(1, (t - start) / 1200);
+            node.textContent = String(Math.round(end * (1 - Math.pow(1 - p, 3))));
+            if (p < 1) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        };
+        if ("IntersectionObserver" in window && !reduceMotion) {
+          const io = new IntersectionObserver((entries) => {
+            entries.forEach((en) => {
+              if (!en.isIntersecting) return;
+              en.target.classList.add("in");
+              io.unobserve(en.target);
+            });
+          }, { threshold: 0.12 });
+          document.querySelectorAll(".lp-reveal, #lpSteps").forEach((n) => io.observe(n));
+          counters.forEach(runCounter);
+        } else {
+          document.querySelectorAll(".lp-reveal, #lpSteps").forEach((n) => n.classList.add("in"));
+          counters.forEach((n) => { n.textContent = n.dataset.count; });
+        }
+
+        // Live quick match (uses the real evaluateScheme engine)
+        let qmRole = "entrepreneur";
+        const qm = { age: $id("qmAge"), income: $id("qmIncome"), gender: $id("qmGender"), category: $id("qmCategory"), field: $id("qmField") };
+        const fillQmField = () => {
+          const f = ROLES[qmRole].field;
+          $id("qmFieldLabel").textContent = f.label;
+          qm.field.innerHTML = f.options.map(([v, t]) => `<option value="${escapeHtml(v)}">${escapeHtml(t)}</option>`).join("");
+          qm.field.value = qmRole === "entrepreneur" ? "msme" : "ug";
+          qm.age.value = qmRole === "entrepreneur" ? 26 : 19;
+          qm.income.value = qmRole === "entrepreneur" ? 450000 : 250000;
+        };
+        const renderQm = () => {
+          const age = Number(qm.age.value);
+          const income = Number(qm.income.value);
+          $id("qmAgeOut").textContent = age;
+          $id("qmIncomeOut").textContent = formatRupees(income);
+          const profile = {
+            age, income, gender: qm.gender.value, category: qm.category.value,
+            occupation: ROLES[qmRole].occupation,
+            extra: { [ROLES[qmRole].field.key]: qm.field.value }
+          };
+          const results = roleSchemes(qmRole)
+            .map((s) => ({ s, r: evaluateScheme(s, profile) }))
+            .sort((a, b) => b.r.score - a.r.score);
+          const hi = results.filter((x) => x.r.status === "Highly Eligible").length;
+          const pa = results.filter((x) => x.r.status === "Partially Eligible").length;
+          $id("qmSummary").innerHTML = `<span class="hi">${hi} highly eligible</span><span class="pa">${pa} partial</span><span>${results.length} checked</span>`;
+          $id("qmResults").innerHTML = results.slice(0, 4).map(({ s, r }, i) => {
+            const why = r.explanation || "";
+            return `<div class="lp-result" style="animation-delay:${i * 60}ms">
+              <div class="lp-ring-sm">${ringSvg(r.score, 64, 7)}<span>${r.score}%</span></div>
+              <div><h4>${escapeHtml(shortName(s.name))}<span class="lp-st ${statusClass(r.status)}">${escapeHtml(r.status)}</span></h4>
+              <div class="meta">${escapeHtml(s.type)}</div>
+              <div class="why">${escapeHtml(why)}</div></div></div>`;
+          }).join("");
+        };
+        document.querySelectorAll("[data-qm-role]").forEach((b) => {
+          b.addEventListener("click", () => {
+            qmRole = b.dataset.qmRole;
+            document.querySelectorAll("[data-qm-role]").forEach((x) => x.classList.toggle("active", x === b));
+            fillQmField();
+            renderQm();
+          });
+        });
+        Object.values(qm).forEach((input) => input.addEventListener("input", renderQm));
+        $id("qmGo").addEventListener("click", () => {
+          state.authRole = qmRole;
+          setHash("#/" + qmRole);
+          renderRoute();
+          setAuthMode("signup");
+          scrollToId("lpStart");
+        });
+        fillQmField();
+        renderQm();
+
+        // Scheme explorer tabs
+        const renderExplorer = (role) => {
+          $id("lpSchemeGrid").innerHTML = roleSchemes(role).map((s, i) => {
+            const r = s.rules;
+            const desc = String(s.description || s.benefits || "");
+            return `<article class="lp-scheme lp-tilt-sm" style="animation-delay:${i * 40}ms">
+              <span class="type">${escapeHtml(s.type)}</span>
+              <h4>${escapeHtml(s.name)}</h4>
+              <p>${escapeHtml(desc.length > 150 ? desc.slice(0, 147) + "…" : desc)}</p>
+              <div class="facts"><span>👤 Age ${r.minAge}–${r.maxAge}</span><span>💰 ${r.maxIncome == null ? "No income limit" : "Income ≤ " + escapeHtml(formatRupees(r.maxIncome))}</span></div>
+            </article>`;
+          }).join("");
+          document.querySelectorAll("#lpSchemeGrid .lp-tilt-sm").forEach((c) => bindTilt(c, 8));
+        };
+        document.querySelectorAll("[data-lp-tab]").forEach((t) => {
+          t.addEventListener("click", () => {
+            document.querySelectorAll("[data-lp-tab]").forEach((x) => x.classList.toggle("active", x === t));
+            renderExplorer(t.dataset.lpTab);
+          });
+        });
+        document.querySelector('[data-lp-tab="entrepreneur"]').textContent = "🚀 Entrepreneur · " + roleSchemes("entrepreneur").length;
+        document.querySelector('[data-lp-tab="student"]').textContent = "🎓 Student · " + roleSchemes("student").length;
+        renderExplorer("entrepreneur");
+
+        // Floating particle network behind the hero
+        const canvas = $id("lpParticles");
+        if (canvas && canvas.getContext && !reduceMotion) {
+          const ctx = canvas.getContext("2d");
+          let w = 0, h = 0, pts = [];
+          const resize = () => {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            w = canvas.clientWidth; h = canvas.clientHeight;
+            canvas.width = w * dpr; canvas.height = h * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const n = Math.round(Math.min(70, (w * h) / 22000));
+            pts = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35 }));
+          };
+          resize();
+          window.addEventListener("resize", resize);
+          const draw = () => {
+            if (!el.authView.classList.contains("hidden") && window.scrollY < h) {
+              ctx.clearRect(0, 0, w, h);
+              const dark = document.documentElement.getAttribute("data-theme") === "dark";
+              pts.forEach((p) => {
+                p.x += p.vx; p.y += p.vy;
+                if (p.x < 0 || p.x > w) p.vx *= -1;
+                if (p.y < 0 || p.y > h) p.vy *= -1;
+              });
+              for (let i = 0; i < pts.length; i++) {
+                for (let j = i + 1; j < pts.length; j++) {
+                  const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y;
+                  const d = dx * dx + dy * dy;
+                  if (d < 15000) {
+                    ctx.strokeStyle = (dark ? "rgba(96,165,250," : "rgba(37,99,235,") + (0.18 * (1 - d / 15000)).toFixed(3) + ")";
+                    ctx.lineWidth = 1;
+                    ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke();
+                  }
+                }
+              }
+              pts.forEach((p, i) => {
+                ctx.fillStyle = i % 3 === 0 ? "rgba(16,185,129,0.55)" : (dark ? "rgba(96,165,250,0.6)" : "rgba(37,99,235,0.45)");
+                ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI * 2); ctx.fill();
+              });
+            }
+            requestAnimationFrame(draw);
+          };
+          requestAnimationFrame(draw);
+        }
+      }
+
       /* ----------------------------------------------------------------------
          16. INITIALIZE APP
          ---------------------------------------------------------------------- */
       applyTheme(state.theme, false);
       populateStatesDropdown();
+      initLanding();
       renderRoute();
     })();
   </script>
