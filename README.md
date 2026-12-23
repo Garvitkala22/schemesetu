@@ -15,7 +15,7 @@ SchemeSetu helps Indian citizens discover government schemes they qualify for us
 | 🚀 Entrepreneur | `#/entrepreneur` | 11 — PM Mudra, Startup India Seed Fund, PMEGP, CGSS, Stand-Up India, PM Vishwakarma, CGTMSE, PMFME, PM SVANidhi, Startup India Tax Exemption (80-IAC), MSME ZED Certification | Business type / stage |
 | 🎓 Student | `#/student` | 10 — NSP, PM-Vidyalaxmi, Post Matric (SC), PM-USP CSSS, AICTE Pragati (girls), PM YASASVI, NMMS, INSPIRE-SHE, Post Matric (ST), PM Internship Scheme | Education level |
 
-**21 schemes in total. Every dashboard lists all 21 schemes**, each with its own match % — the portal's primary schemes rank first.
+**Every dashboard lists all schemes in the database** — the 21 verified schemes plus every scheme record synced daily from data.gov.in (hundreds, growing with each sync) — each with its own match %, ranked for your profile and shown 24 at a time.
 
 Each portal has its **own Log In / Sign Up**, its own accounts (an account created on one portal cannot log in to another), its own dashboard, scheme types, eligibility profile, saved schemes and AI assistant.
 
@@ -29,7 +29,7 @@ Or click **Continue with Demo … Account** on any portal.
 
 - **Portal picker + separate authentication:** Sign up / log in per portal, with email validation, minimum-6-character passwords (stored hashed), duplicate-account and wrong-portal checks. Sessions persist on reload.
 - **Role dashboards:** Welcome banner, stats, "Explore by Type" cards, eligibility profile and scheme grid (all 21 schemes, ranked by match %) tailored to each portal.
-- **AI Eligibility Matching Engine:** 0–100% score (portal fit 30, age 25, income 25, gender & social category 20) with `Highly Eligible` (80%+), `Partially Eligible` (50–79%) and `Not Eligible` (<50%) badges and a plain-English explanation.
+- **AI Eligibility Matching Engine — 8 checks, 0–100%:** target group 25, age 15, income 15, gender 10, social category 10, **State / UT 10**, **rural / urban area 10** and **disability (PwD) 5**, with `Highly Eligible` (80%+ and every check met), `Partially Eligible` (50–79%) and `Not Eligible` badges and a plain-English explanation. For live data.gov.in records the rules (women-only, SC/ST/OBC, state, rural/urban, PwD, senior citizens) are read from the record's title, ministry and sector.
 - **Search, Filters, Bookmarks & Details Modal:** Keyword search, type and match-level filters, per-account saved bookmarks, and a modal with benefits, eligibility rules, documents and official portal links.
 - **Portal-aware AI Assistant:** Answers top matches, scheme-by-name questions, documents, how-to-apply and scheme types; answers about any of the 21 schemes with its match %.
 - **Light & Dark Mode**, responsive mobile layout.
