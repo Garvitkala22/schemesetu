@@ -31,8 +31,8 @@ export default async function handler(req, res) {
     const ok = records.length > 0;
     const message = errors.length ? `${errors.length} request(s) failed: ${errors.slice(0, 3).join(" | ")}` : "ok";
     await sql.query(
-      `INSERT INTO sync_log (source, ok, fetched, upserted, total, message) VALUES ('data.gov.in', $1, $2, $3, $4, $5)`,
-      [ok, records.length, upserted, count, message]
+      `INSERT INTO sync_log (source, ok, fetched, upserted, total, message, catalogue) VALUES ('data.gov.in', $1, $2, $3, $4, $5, $6::jsonb)`,
+      [ok, records.length, upserted, count, message, JSON.stringify(totals)]
     );
     return sendJson(res, ok ? 200 : 502, {
       ok, curatedSchemes: curated, fetched: records.length, upserted, totalInDatabase: count,
