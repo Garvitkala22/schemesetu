@@ -1,0 +1,11 @@
+{
+  "name": "schemesetu",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SchemeSetu – Scheme Matching for Marginalized Entrepreneurs. Static site + Vercel serverless API + Neon Postgres, synced daily from data.gov.in.",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.0"
+  }
+}
